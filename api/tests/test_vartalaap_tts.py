@@ -63,9 +63,13 @@ def test_out_of_range_values_are_refused(field, value):
 def test_the_form_offers_the_choices():
     props = VartalaapTTSConfiguration.model_json_schema()["properties"]
     assert props["profile"]["enum"] == ["default", "telephony"]
-    assert props["digits"]["enum"] == ["hi", "mixed", "en"]
+    assert props["digits"]["enum"] == ["hi", "mixed", "en", "auto"]
     assert "saanvi" in props["voice"]["examples"]
     assert {"ananya", "aditya"} <= set(props["voice"]["examples"])
+    # Added 2026-12: Hinglish charu, bela, barun and the 20 Marathi voices.
+    assert {"charu", "bela", "barun", "anagha", "sanket", "swapnil"} <= set(props["voice"]["examples"])
+    assert len(props["voice"]["examples"]) == len(set(props["voice"]["examples"])) == 70
+    assert "No effect" not in props["speed"]["description"]
     assert props["speed"]["advanced"] is True
 
 

@@ -79,7 +79,7 @@ class VartalaapTTSService(ProviderRejectionAwareWebsocket, InterruptibleTTSServi
             voice: Voice id from ``GET /v1/voices`` (e.g. ``saanvi``, ``sahil``).
             speed: Speaking speed, 0.5 to 2.0.
             profile: Output profile, ``default`` or ``telephony``.
-            digits: How Hinglish voices read numbers: ``hi``, ``mixed`` or ``en``.
+            digits: How numbers are read: ``hi``, ``mixed``, ``en`` or ``auto``.
             temperature: Sampling temperature, 0 to 2; Vartalaap's default when None.
             url: Streaming endpoint.
             **kwargs: Passed to the parent service.

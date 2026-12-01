@@ -10037,13 +10037,13 @@ export type VartalaapTtsConfiguration = {
     /**
      * Voice
      *
-     * Voice id. The voice sets the language: names starting with m, plus saanvi and sahil, speak Hinglish; names starting with a speak Indian English; names starting with k speak US English. Details at
+     * Voice id. The voice sets the language: Hinglish, Indian English, Marathi (alpha) or US English, in that order in the list. Details at
      */
     voice?: string;
     /**
      * Speed
      *
-     * No effect: Vartaloop now gives each voice a fixed pace (female voices 1x, male voices 1.15x except mohit and manish at 1x).
+     * Speaking pace, 0.5 to 2. 1 keeps the voice's natural pace; pitch stays the same.
      */
     speed?: number;
     /**
@@ -10055,9 +10055,9 @@ export type VartalaapTtsConfiguration = {
     /**
      * Digits
      *
-     * How Hinglish voices read numbers: hi in Hindi, en in English, mixed for a mix. English voices ignore it.
+     * How numbers are read: hi in Hindi (Marathi for Marathi voices), en in English, mixed for Hindi numbers with English codes, auto to decide from the sentence (Vartaloop's default for Marathi). English voices ignore it.
      */
-    digits?: 'hi' | 'mixed' | 'en';
+    digits?: 'hi' | 'mixed' | 'en' | 'auto';
     /**
      * Temperature
      *

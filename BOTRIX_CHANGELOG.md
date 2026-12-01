@@ -18,6 +18,17 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-01: Vartaloop settings brought up to date, not deployed
+- **Speed works again.** Vartaloop honours `speed` since 18 Nov (and since 30 Nov
+  over a voice's built-in pace); the setting no longer says "No effect".
+- **Voice list** now matches docs.vartaloop.ai/voices: Hinglish `charu`, `bela`,
+  `barun` added, plus the 20 Marathi (alpha) voices. 70 voices in all. The 319
+  English (US) Expressive `x_` voices are left out but can be typed in.
+- **Number reading** gains `auto` (decides per sentence; Vartaloop's default for Marathi).
+- Settings only; the connector already sends these fields. API deploy (UI rebuild
+  optional: only the generated types changed). ⚠️ Marathi voices and `auto` not yet
+  tried on a real call.
+
 ## 2026-11-24: Upstream PR dograh-hq/dograh#1006 review fix, not deployed
 - The AI reviewer on our upstream PR #1006 found that a non-finite usage value
   (`inf`) would crash the export or write invalid JSON, dropping a whole batch of
