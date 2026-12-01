@@ -9,6 +9,7 @@ from pipecat.processors.aggregators.llm_context import (
     LLMContextMessage,
     LLMSpecificMessage,
 )
+from pipecat.services.settings import LLMSettings
 
 
 class DograhGeminiJSONSchemaAdapter(GeminiLLMAdapter):
@@ -21,6 +22,19 @@ class DograhGeminiJSONSchemaAdapter(GeminiLLMAdapter):
     by that model. ``parameters_json_schema`` is the Google GenAI field intended
     for full JSON Schema payloads.
     """
+
+    signature_scope: str | None = None
+    signature_settings: LLMSettings | None = None
+
+    @property
+    def id_for_llm_specific_messages(self) -> str:
+        # Universal text/tool history can cross connections, opaque signatures
+        # cannot. Pipecat filters messages by this ID and supplies its existing
+        # placeholder signatures when importing another model's tool history.
+        if self.signature_scope:
+            model = self.signature_settings.model if self.signature_settings else ""
+            return f"google/{self.signature_scope}/{model}"
+        return super().id_for_llm_specific_messages
 
     def to_provider_tools_format(
         self, tools_schema: ToolsSchema

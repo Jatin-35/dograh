@@ -202,7 +202,7 @@ async def test_qa_using_the_workflow_llm_resolves_hopper():
     )
     build = Mock(return_value=object())
     with (
-        patch.object(llm_config, "get_effective_ai_model_configuration_for_workflow", fake_effective),
+        patch.object(llm_config, "get_effective_ai_model_configuration_for_run", fake_effective),
         patch("api.services.pipecat.service_factory.create_llm_service_from_provider", build),
     ):
         _, model = await llm_config.create_qa_llm_service(

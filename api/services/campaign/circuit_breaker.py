@@ -19,6 +19,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import redis.asyncio as aioredis
 from loguru import logger
+from pipecat.utils.errors import ErrorCategory
+from pipecat.utils.run_context import get_current_org_id, get_current_run_id
 
 from api.constants import DEFAULT_CIRCUIT_BREAKER_CONFIG, REDIS_URL
 from api.db import db_client
@@ -35,7 +37,8 @@ MAX_RECENT_FAILURES = 20
 
 # A function call's own HTTP error (e.g. a CRM tool getting a 401) is reported
 # by the LLM service with this prefix. It is not a model provider failure and
-# must never pause a campaign.
+# must never pause a campaign. Kept beside pipecat's ErrorCategory.APPLICATION
+# for errors raised outside a categorised path.
 TOOL_ERROR_PREFIX = "Error executing function call"
 
 
@@ -45,6 +48,7 @@ def telephony_outage(exception: BaseException) -> bool:
     5xx, timeouts and connection errors are the provider failing; a 4xx is
     about this call (a malformed or unreachable number) and says nothing about
     the campaign's health. 401/402/403 are handled by the immediate pause.
+    BotrixAI keeps counting these so a VoiceLink/TATA outage pauses a campaign.
     """
     status = provider_http_status(exception)
     if status is None:
@@ -52,28 +56,27 @@ def telephony_outage(exception: BaseException) -> bool:
     return status >= 500
 
 
-def register_campaign_provider_error_handler(
-    service, *, provider, source: str, workflow_run_id: int, organization_id: int
-):
-    """Pause the run's campaign when ``service`` reports a provider 401/402/403.
-
-    ``on_error`` fires for every error a service pushes, including uncaught
-    exceptions from the provider SDK. API-triggered runs have no campaign;
-    the scoped DB update then changes nothing.
-    """
+def register_campaign_provider_error_handler(service, *, provider, source):
+    """Capture the run context before a provider or fallback starts its own tasks."""
+    run_id, org_id = get_current_run_id(), get_current_org_id()
+    if run_id is None or org_id is None:
+        return
 
     async def on_error(_processor, frame):
-        if (frame.error or "").startswith(TOOL_ERROR_PREFIX):
+        if frame.category == ErrorCategory.APPLICATION or (
+            frame.error or ""
+        ).startswith(TOOL_ERROR_PREFIX):
             return  # A tool's HTTP error is not a model provider failure.
         await circuit_breaker.pause_on_provider_error(
-            organization_id=int(organization_id),
-            workflow_run_id=int(workflow_run_id),
+            organization_id=int(org_id),
+            workflow_run_id=int(run_id),
             provider=str(getattr(provider, "value", provider) or "unknown"),
-            service=source,
+            service=str(getattr(source, "value", source)),
             exception=frame.exception,
             message=frame.error,
         )
 
+    # This awaited hook runs even when a fallback consumes the ErrorFrame.
     service.add_event_handler("on_error", on_error)
 
 

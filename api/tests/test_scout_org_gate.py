@@ -169,7 +169,7 @@ async def test_organization_context_carries_the_flag(stored, expected):
     )
 
     resolved = MagicMock()
-    resolved.source = "organization_v2"
+    resolved.source = "organization_v3"  # v1.49 catalog
     resolved.effective.managed_service_version = 2
 
     with patch("api.services.organization_context.db_client", db), patch(

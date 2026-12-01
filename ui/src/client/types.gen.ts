@@ -109,124 +109,6 @@ export type AriConfigurationRequest = {
 };
 
 /**
- * AWS Bedrock
- */
-export type AwsBedrockLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'aws_bedrock';
-    /**
-     * Api Key
-     *
-     * Not used for Bedrock — authentication is via the AWS credentials above. Leave blank.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Bedrock model ID — include the region inference-profile prefix (e.g. 'us.').
-     */
-    model?: string;
-    /**
-     * Aws Access Key
-     *
-     * AWS access key ID with bedrock:InvokeModel permission.
-     */
-    aws_access_key?: string;
-    /**
-     * Aws Secret Key
-     *
-     * AWS secret access key paired with the access key ID.
-     */
-    aws_secret_key?: string;
-    /**
-     * Aws Region
-     *
-     * AWS region where the Bedrock model is available.
-     */
-    aws_region?: string;
-};
-
-/**
- * AWS Nova 2 Sonic
- *
- * Amazon Bedrock's realtime speech-to-speech model. Uses AWS IAM credentials rather than a Bedrock API key.
- */
-export type AwsNovaSonicRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'aws_nova_sonic';
-    /**
-     * Api Key
-     *
-     * Not used for Nova 2 Sonic — authentication is via the AWS credentials above. Leave blank.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Amazon Nova 2 Sonic model ID.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Voice the model speaks in. Tiffany and Matthew are polyglot voices.
-     */
-    voice?: string;
-    /**
-     * Aws Access Key
-     *
-     * AWS access key ID with permission to invoke Nova 2 Sonic in Bedrock.
-     */
-    aws_access_key?: string;
-    /**
-     * Aws Secret Key
-     *
-     * AWS secret access key paired with the access key ID.
-     */
-    aws_secret_key?: string;
-    /**
-     * Aws Session Token
-     *
-     * Optional AWS session token for temporary IAM credentials.
-     */
-    aws_session_token?: string | null;
-    /**
-     * Aws Region
-     *
-     * AWS region where Nova 2 Sonic is enabled for the account.
-     */
-    aws_region?: string;
-    /**
-     * Endpointing Sensitivity
-     *
-     * How quickly Nova decides the user has stopped speaking. Leave blank to use the model default.
-     */
-    endpointing_sensitivity?: 'HIGH' | 'MEDIUM' | 'LOW' | null;
-    /**
-     * Temperature
-     *
-     * Sampling temperature for Nova 2 Sonic (greater than 0, up to 1).
-     */
-    temperature?: number;
-    /**
-     * Max Tokens
-     *
-     * Maximum response tokens.
-     */
-    max_tokens?: number;
-    /**
-     * Top P
-     *
-     * Nucleus-sampling threshold.
-     */
-    top_p?: number;
-};
-
-/**
  * ActiveCallsResponse
  */
 export type ActiveCallsResponse = {
@@ -368,26 +250,6 @@ export type AnalysisSection = {
 };
 
 /**
- * Anthropic
- */
-export type AnthropicLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'anthropic';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Claude model ID. Haiku is the fastest and suits live calls; Sonnet and Opus are stronger but slower.
-     */
-    model?: string;
-};
-
-/**
  * AppendTextChatMessageRequest
  */
 export type AppendTextChatMessageRequest = {
@@ -413,60 +275,6 @@ export type AppendWorkflowGenMessageRequest = {
      * Expected Revision
      */
     expected_revision?: number | null;
-};
-
-/**
- * AssemblyAI
- */
-export type AssemblyAisttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'assemblyai';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * AssemblyAI realtime STT model.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code.
-     */
-    language?: string;
-};
-
-/**
- * Atlas Cloud
- *
- * Atlas Cloud OpenAI-compatible LLM API.
- */
-export type AtlasCloudLlmService = {
-    /**
-     * Provider
-     */
-    provider?: 'atlascloud';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Atlas Cloud OpenAI-compatible chat model identifier.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Atlas Cloud OpenAI-compatible API endpoint.
-     */
-    base_url?: string;
 };
 
 /**
@@ -502,492 +310,6 @@ export type AutoscaleMetricResponse = {
      * Value
      */
     value: number;
-};
-
-/**
- * Azure OpenAI
- */
-export type AzureLlmService = {
-    /**
-     * Provider
-     */
-    provider?: 'azure';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Azure deployment name (not the upstream OpenAI model id).
-     */
-    model?: string;
-    /**
-     * Endpoint
-     *
-     * Azure OpenAI resource endpoint (e.g. https://<resource>.openai.azure.com).
-     */
-    endpoint: string;
-};
-
-/**
- * Azure OpenAI
- */
-export type AzureOpenAiEmbeddingsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'azure';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Azure OpenAI embedding deployment name. The deployment must return 1536-dimensional embeddings.
-     */
-    model?: string;
-    /**
-     * Endpoint
-     *
-     * Azure OpenAI resource endpoint (e.g. https://<resource>.openai.azure.com).
-     */
-    endpoint: string;
-    /**
-     * Api Version
-     *
-     * Azure OpenAI API version for embeddings.
-     */
-    api_version?: string;
-};
-
-/**
- * Azure OpenAI Realtime
- *
- * Azure OpenAI Realtime API — low-latency speech-to-speech conversations.
- */
-export type AzureRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'azure_realtime';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Azure OpenAI realtime deployment name.
-     */
-    model?: string;
-    /**
-     * Endpoint
-     *
-     * Azure OpenAI resource endpoint (e.g. https://<resource>.openai.azure.com).
-     */
-    endpoint: string;
-    /**
-     * Voice
-     *
-     * Voice the model speaks in.
-     */
-    voice?: string;
-    /**
-     * Api Version
-     *
-     * Azure OpenAI Realtime protocol version. Use 'v1' for the GA API; date-based versions select the deprecated preview endpoint.
-     */
-    api_version?: string;
-};
-
-/**
- * Azure Speech Services
- *
- * Azure Cognitive Services Speech — TTS and STT via the Azure Speech SDK.
- */
-export type AzureSpeechSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'azure_speech';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Azure Speech recognition model (use 'latest_long' for continuous recognition).
-     */
-    model?: string;
-    /**
-     * Region
-     *
-     * Azure region for Speech Services (e.g. 'eastus', 'westeurope').
-     */
-    region?: string;
-    /**
-     * Language
-     *
-     * BCP-47 language code for recognition.
-     */
-    language?: string;
-};
-
-/**
- * Azure Speech Services
- *
- * Azure Cognitive Services Speech — TTS and STT via the Azure Speech SDK.
- */
-export type AzureSpeechTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'azure_speech';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Azure Speech synthesis engine (neural voices only).
-     */
-    model?: string;
-    /**
-     * Region
-     *
-     * Azure region for Speech Services (e.g. 'eastus', 'westeurope').
-     */
-    region?: string;
-    /**
-     * Voice
-     *
-     * Azure Neural voice name (e.g. 'en-US-AriaNeural').
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * BCP-47 language code for synthesis.
-     */
-    language?: string;
-    /**
-     * Speed
-     *
-     * Speech speed multiplier (0.5 to 2.0).
-     */
-    speed?: number;
-};
-
-/**
- * BYOKAIModelConfiguration
- */
-export type ByokaiModelConfiguration = {
-    /**
-     * Mode
-     */
-    mode: 'pipeline' | 'realtime';
-    pipeline?: ByokPipelineAiModelConfiguration | null;
-    realtime?: ByokRealtimeAiModelConfiguration | null;
-};
-
-/**
- * BYOKPipelineAIModelConfiguration
- */
-export type ByokPipelineAiModelConfiguration = {
-    /**
-     * Llm
-     */
-    llm: ({
-        provider: 'openai';
-    } & OpenAillmService) | ({
-        provider: 'hopper';
-    } & HopperLlmConfiguration) | ({
-        provider: 'atlascloud';
-    } & AtlasCloudLlmService) | ({
-        provider: 'google_vertex';
-    } & GoogleVertexLlmConfiguration) | ({
-        provider: 'groq';
-    } & GroqLlmService) | ({
-        provider: 'anthropic';
-    } & AnthropicLlmConfiguration) | ({
-        provider: 'inception';
-    } & InceptionLlmConfiguration) | ({
-        provider: 'openrouter';
-    } & OpenRouterLlmConfiguration) | ({
-        provider: 'google';
-    } & GoogleLlmService) | ({
-        provider: 'azure';
-    } & AzureLlmService) | ({
-        provider: 'dograh';
-    } & DograhLlmService) | ({
-        provider: 'aws_bedrock';
-    } & AwsBedrockLlmConfiguration) | ({
-        provider: 'speaches';
-    } & SpeachesLlmConfiguration) | ({
-        provider: 'huggingface';
-    } & HuggingFaceLlmConfiguration) | ({
-        provider: 'minimax';
-    } & MiniMaxLlmConfiguration) | ({
-        provider: 'sarvam';
-    } & SarvamLlmConfiguration);
-    /**
-     * Tts
-     */
-    tts: ({
-        provider: 'deepgram';
-    } & DeepgramTtsConfiguration) | ({
-        provider: 'murf';
-    } & MurfTtsConfiguration) | ({
-        provider: 'google';
-    } & GoogleTtsConfiguration) | ({
-        provider: 'openai';
-    } & OpenAittsService) | ({
-        provider: 'elevenlabs';
-    } & ElevenlabsTtsConfiguration) | ({
-        provider: 'cartesia';
-    } & CartesiaTtsConfiguration) | ({
-        provider: 'inworld';
-    } & InworldTtsConfiguration) | ({
-        provider: 'dograh';
-    } & DograhTtsService) | ({
-        provider: 'sarvam';
-    } & SarvamTtsConfiguration) | ({
-        provider: 'camb';
-    } & CambTtsConfiguration) | ({
-        provider: 'rime';
-    } & RimeTtsConfiguration) | ({
-        provider: 'rumik';
-    } & RumikTtsConfiguration) | ({
-        provider: 'vakyam';
-    } & VakyamTtsConfiguration) | ({
-        provider: 'speaches';
-    } & SpeachesTtsConfiguration) | ({
-        provider: 'minimax';
-    } & MiniMaxTtsConfiguration) | ({
-        provider: 'azure_speech';
-    } & AzureSpeechTtsConfiguration) | ({
-        provider: 'smallest';
-    } & SmallestAittsConfiguration) | ({
-        provider: 'xai';
-    } & XaittsConfiguration) | ({
-        provider: 'vartalaap';
-    } & VartalaapTtsConfiguration) | ({
-        provider: 'lmnt';
-    } & LmntTtsConfiguration) | ({
-        provider: 'speechify';
-    } & SpeechifyTtsConfiguration);
-    /**
-     * Stt
-     */
-    stt: ({
-        provider: 'deepgram';
-    } & DeepgramSttConfiguration) | ({
-        provider: 'cartesia';
-    } & CartesiaSttConfiguration) | ({
-        provider: 'openai';
-    } & OpenAisttConfiguration) | ({
-        provider: 'google';
-    } & GoogleSttConfiguration) | ({
-        provider: 'dograh';
-    } & DograhSttService) | ({
-        provider: 'speechmatics';
-    } & SpeechmaticsSttConfiguration) | ({
-        provider: 'sarvam';
-    } & SarvamSttConfiguration) | ({
-        provider: 'soniox';
-    } & SonioxSttConfiguration) | ({
-        provider: 'sixtydb';
-    } & SixtyDbsttConfiguration) | ({
-        provider: 'speaches';
-    } & SpeachesSttConfiguration) | ({
-        provider: 'huggingface';
-    } & HuggingFaceSttConfiguration) | ({
-        provider: 'assemblyai';
-    } & AssemblyAisttConfiguration) | ({
-        provider: 'gladia';
-    } & GladiaSttConfiguration) | ({
-        provider: 'azure_speech';
-    } & AzureSpeechSttConfiguration) | ({
-        provider: 'smallest';
-    } & SmallestAisttConfiguration) | ({
-        provider: 'elevenlabs';
-    } & ElevenlabsSttConfiguration);
-    /**
-     * Embeddings
-     */
-    embeddings?: ({
-        provider: 'openai';
-    } & OpenAiEmbeddingsConfiguration) | ({
-        provider: 'openrouter';
-    } & OpenRouterEmbeddingsConfiguration) | ({
-        provider: 'azure';
-    } & AzureOpenAiEmbeddingsConfiguration) | ({
-        provider: 'dograh';
-    } & DograhEmbeddingsConfiguration) | null;
-};
-
-/**
- * BYOKRealtimeAIModelConfiguration
- */
-export type ByokRealtimeAiModelConfiguration = {
-    /**
-     * Realtime
-     */
-    realtime: ({
-        provider: 'openai_realtime';
-    } & OpenAiRealtimeLlmConfiguration) | ({
-        provider: 'grok_realtime';
-    } & GrokRealtimeLlmConfiguration) | ({
-        provider: 'ultravox_realtime';
-    } & UltravoxRealtimeLlmConfiguration) | ({
-        provider: 'google_realtime';
-    } & GoogleRealtimeLlmConfiguration) | ({
-        provider: 'gemini_live_38';
-    } & GeminiLive38LlmConfiguration) | ({
-        provider: 'google_vertex_realtime';
-    } & GoogleVertexRealtimeLlmConfiguration) | ({
-        provider: 'azure_realtime';
-    } & AzureRealtimeLlmConfiguration) | ({
-        provider: 'inworld_realtime';
-    } & InworldRealtimeLlmConfiguration) | ({
-        provider: 'boson_realtime';
-    } & BosonRealtimeLlmConfiguration) | ({
-        provider: 'aws_nova_sonic';
-    } & AwsNovaSonicRealtimeLlmConfiguration);
-    /**
-     * Llm
-     */
-    llm: ({
-        provider: 'openai';
-    } & OpenAillmService) | ({
-        provider: 'hopper';
-    } & HopperLlmConfiguration) | ({
-        provider: 'atlascloud';
-    } & AtlasCloudLlmService) | ({
-        provider: 'google_vertex';
-    } & GoogleVertexLlmConfiguration) | ({
-        provider: 'groq';
-    } & GroqLlmService) | ({
-        provider: 'anthropic';
-    } & AnthropicLlmConfiguration) | ({
-        provider: 'inception';
-    } & InceptionLlmConfiguration) | ({
-        provider: 'openrouter';
-    } & OpenRouterLlmConfiguration) | ({
-        provider: 'google';
-    } & GoogleLlmService) | ({
-        provider: 'azure';
-    } & AzureLlmService) | ({
-        provider: 'dograh';
-    } & DograhLlmService) | ({
-        provider: 'aws_bedrock';
-    } & AwsBedrockLlmConfiguration) | ({
-        provider: 'speaches';
-    } & SpeachesLlmConfiguration) | ({
-        provider: 'huggingface';
-    } & HuggingFaceLlmConfiguration) | ({
-        provider: 'minimax';
-    } & MiniMaxLlmConfiguration) | ({
-        provider: 'sarvam';
-    } & SarvamLlmConfiguration);
-    /**
-     * Embeddings
-     */
-    embeddings?: ({
-        provider: 'openai';
-    } & OpenAiEmbeddingsConfiguration) | ({
-        provider: 'openrouter';
-    } & OpenRouterEmbeddingsConfiguration) | ({
-        provider: 'azure';
-    } & AzureOpenAiEmbeddingsConfiguration) | ({
-        provider: 'dograh';
-    } & DograhEmbeddingsConfiguration) | null;
-    /**
-     * Stt
-     */
-    stt?: ({
-        provider: 'deepgram';
-    } & DeepgramSttConfiguration) | ({
-        provider: 'cartesia';
-    } & CartesiaSttConfiguration) | ({
-        provider: 'openai';
-    } & OpenAisttConfiguration) | ({
-        provider: 'google';
-    } & GoogleSttConfiguration) | ({
-        provider: 'dograh';
-    } & DograhSttService) | ({
-        provider: 'speechmatics';
-    } & SpeechmaticsSttConfiguration) | ({
-        provider: 'sarvam';
-    } & SarvamSttConfiguration) | ({
-        provider: 'soniox';
-    } & SonioxSttConfiguration) | ({
-        provider: 'sixtydb';
-    } & SixtyDbsttConfiguration) | ({
-        provider: 'speaches';
-    } & SpeachesSttConfiguration) | ({
-        provider: 'huggingface';
-    } & HuggingFaceSttConfiguration) | ({
-        provider: 'assemblyai';
-    } & AssemblyAisttConfiguration) | ({
-        provider: 'gladia';
-    } & GladiaSttConfiguration) | ({
-        provider: 'azure_speech';
-    } & AzureSpeechSttConfiguration) | ({
-        provider: 'smallest';
-    } & SmallestAisttConfiguration) | ({
-        provider: 'elevenlabs';
-    } & ElevenlabsSttConfiguration) | null;
-    /**
-     * Tts
-     */
-    tts?: ({
-        provider: 'deepgram';
-    } & DeepgramTtsConfiguration) | ({
-        provider: 'murf';
-    } & MurfTtsConfiguration) | ({
-        provider: 'google';
-    } & GoogleTtsConfiguration) | ({
-        provider: 'openai';
-    } & OpenAittsService) | ({
-        provider: 'elevenlabs';
-    } & ElevenlabsTtsConfiguration) | ({
-        provider: 'cartesia';
-    } & CartesiaTtsConfiguration) | ({
-        provider: 'inworld';
-    } & InworldTtsConfiguration) | ({
-        provider: 'dograh';
-    } & DograhTtsService) | ({
-        provider: 'sarvam';
-    } & SarvamTtsConfiguration) | ({
-        provider: 'camb';
-    } & CambTtsConfiguration) | ({
-        provider: 'rime';
-    } & RimeTtsConfiguration) | ({
-        provider: 'rumik';
-    } & RumikTtsConfiguration) | ({
-        provider: 'vakyam';
-    } & VakyamTtsConfiguration) | ({
-        provider: 'speaches';
-    } & SpeachesTtsConfiguration) | ({
-        provider: 'minimax';
-    } & MiniMaxTtsConfiguration) | ({
-        provider: 'azure_speech';
-    } & AzureSpeechTtsConfiguration) | ({
-        provider: 'smallest';
-    } & SmallestAittsConfiguration) | ({
-        provider: 'xai';
-    } & XaittsConfiguration) | ({
-        provider: 'vartalaap';
-    } & VartalaapTtsConfiguration) | ({
-        provider: 'lmnt';
-    } & LmntTtsConfiguration) | ({
-        provider: 'speechify';
-    } & SpeechifyTtsConfiguration) | null;
 };
 
 /**
@@ -1058,76 +380,6 @@ export type BodyTranscribeAudioApiV1WorkflowRecordingsTranscribePost = {
      * Language
      */
     language?: string;
-};
-
-/**
- * Boson Higgs Realtime
- *
- * Boson AI's Higgs Realtime: one speech-to-speech model that hears the caller and speaks the reply, with tool calling. Phone audio and Hindi are supported; preset voices are American English, so use a cloned voice for an Indian accent.
- */
-export type BosonRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'boson_realtime';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Boson speech-to-speech model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Preset voices are American English. For an Indian voice, clone one in Boson and enter its ID (voice_...).
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * Language hint for the caller's transcript (ISO 639-1, e.g. hi, en). The model understands mixed Hindi-English either way; the reply language follows the agent's prompt.
-     */
-    language?: string | null;
-    /**
-     * Temperature
-     *
-     * Reply randomness. Empty sends 0.3 (Boson's own default is 0.7).
-     */
-    temperature?: number | null;
-    /**
-     * Turn Detection
-     *
-     * server_vad ends the caller's turn after a set silence. semantic_vad also judges whether the caller has finished their thought.
-     */
-    turn_detection?: 'server_vad' | 'semantic_vad';
-    /**
-     * Vad Threshold
-     *
-     * How loud speech must be to count as the caller talking (and to interrupt the bot). Higher ignores more background noise. Empty uses Boson's default (0.85).
-     */
-    vad_threshold?: number | null;
-    /**
-     * Silence Duration Ms
-     *
-     * Silence (ms) that ends the caller's turn. Empty uses Boson's default (500).
-     */
-    silence_duration_ms?: number | null;
-    /**
-     * Prefix Padding Ms
-     *
-     * Audio (ms) kept from before speech starts. Empty uses Boson's default (300).
-     */
-    prefix_padding_ms?: number | null;
-    /**
-     * Noise Reduction
-     *
-     * Boson-side noise reduction. near_field suits a phone held to the ear; far_field a speakerphone or laptop microphone.
-     */
-    noise_reduction?: 'off' | 'near_field' | 'far_field';
 };
 
 /**
@@ -1409,38 +661,6 @@ export type CallingHours = {
      * Days
      */
     days?: Array<number>;
-};
-
-/**
- * Camb.ai
- */
-export type CambTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'camb';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Camb.ai TTS model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Camb.ai voice ID.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * BCP-47 language code.
-     */
-    language?: string;
 };
 
 /**
@@ -1735,76 +955,6 @@ export type CapabilitiesSection = {
      * Analysis
      */
     analysis?: boolean;
-};
-
-/**
- * Cartesia
- */
-export type CartesiaSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'cartesia';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Cartesia STT model.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code. ink-2 currently supports English only.
-     */
-    language?: string;
-};
-
-/**
- * Cartesia
- */
-export type CartesiaTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'cartesia';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Cartesia TTS model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Cartesia voice UUID from your Cartesia dashboard.
-     */
-    voice?: string;
-    /**
-     * Speed
-     *
-     * Speed of the voice.
-     */
-    speed?: number;
-    /**
-     * Volume
-     *
-     * Volume multiplier for generated speech.
-     */
-    volume?: number;
-    /**
-     * Language
-     *
-     * Cartesia language code for TTS synthesis (e.g. 'en', 'tr', 'fr', 'de').
-     */
-    language?: string;
 };
 
 /**
@@ -2604,70 +1754,6 @@ export type DailyUsageItem = {
 };
 
 /**
- * Deepgram
- */
-export type DeepgramSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'deepgram';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Deepgram STT model.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * Language code. 'multi' enables Nova-3 auto-detect and omits language hints for Flux multilingual auto-detect.
-     */
-    language?: string;
-    /**
-     * Language Hints
-     *
-     * More languages to bias Flux multilingual toward, on top of the language above. Pick several when callers switch between known languages; leave empty to rely on the language above.
-     */
-    language_hints?: Array<string>;
-    /**
-     * Base Url
-     *
-     * Deepgram API endpoint. This is what decides where call audio is processed: use https://api.eu.deepgram.com to keep processing inside the EU, or https://api.au.deepgram.com for Australia. The same API key works on every regional endpoint.
-     */
-    base_url?: string;
-};
-
-/**
- * Deepgram
- */
-export type DeepgramTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'deepgram';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Voice
-     *
-     * Deepgram voice ID (model is inferred from the 'aura-N' prefix).
-     */
-    voice?: string;
-    /**
-     * Base Url
-     *
-     * Deepgram API endpoint. This is what decides where your text is processed: use https://api.eu.deepgram.com to keep processing inside the EU, or https://api.au.deepgram.com for Australia. The same API key works on every regional endpoint.
-     */
-    base_url?: string;
-};
-
-/**
  * DefaultConfigurationsResponse
  */
 export type DefaultConfigurationsResponse = {
@@ -2732,6 +1818,26 @@ export type DefaultConfigurationsResponse = {
     default_answer_classifier_prompt: string;
     text_chat_inactivity_timeout_constraints: TextChatInactivityTimeoutConstraints;
     widget_text_defaults: WidgetTexts;
+};
+
+/**
+ * DefaultModelConfigurationRequest
+ */
+export type DefaultModelConfigurationRequest = {
+    /**
+     * Model Configuration Uuid
+     */
+    model_configuration_uuid: string;
+};
+
+/**
+ * DefaultModelConfigurationResponse
+ */
+export type DefaultModelConfigurationResponse = {
+    /**
+     * Model Configuration Uuid
+     */
+    model_configuration_uuid: string | null;
 };
 
 /**
@@ -3029,126 +2135,6 @@ export type DocumentUploadResponseSchema = {
 };
 
 /**
- * Dograh
- */
-export type DograhEmbeddingsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'dograh';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Dograh-managed embedding model.
-     */
-    model?: string;
-};
-
-/**
- * Dograh
- */
-export type DograhLlmService = {
-    /**
-     * Provider
-     */
-    provider?: 'dograh';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Dograh-hosted model tier.
-     */
-    model?: string;
-};
-
-/**
- * DograhManagedAIModelConfiguration
- */
-export type DograhManagedAiModelConfiguration = {
-    /**
-     * Api Key
-     */
-    api_key: string;
-    /**
-     * Voice
-     */
-    voice?: string;
-    /**
-     * Speed
-     */
-    speed?: number;
-    /**
-     * Language
-     */
-    language?: string;
-};
-
-/**
- * Dograh
- */
-export type DograhSttService = {
-    /**
-     * Provider
-     */
-    provider?: 'dograh';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Dograh STT tier.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * Language code; use 'multi' for auto-detect.
-     */
-    language?: string;
-};
-
-/**
- * Dograh
- */
-export type DograhTtsService = {
-    /**
-     * Provider
-     */
-    provider?: 'dograh';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Dograh TTS tier.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Voice preset.
-     */
-    voice?: string;
-    /**
-     * Speed
-     *
-     * Speed of the voice.
-     */
-    speed?: number;
-};
-
-/**
  * DuplicateTemplateRequest
  */
 export type DuplicateTemplateRequest = {
@@ -3160,76 +2146,6 @@ export type DuplicateTemplateRequest = {
      * Workflow Name
      */
     workflow_name: string;
-};
-
-/**
- * ElevenLabs
- */
-export type ElevenlabsSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'elevenlabs';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * ElevenLabs realtime STT model.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code for transcription. Use 'auto' to let ElevenLabs detect the language.
-     */
-    language?: string;
-    /**
-     * Base Url
-     *
-     * ElevenLabs API base URL. Override to use a Data Residency endpoint (e.g. https://api.eu.residency.elevenlabs.io) for GDPR / HIPAA / regional compliance.
-     */
-    base_url?: string;
-};
-
-/**
- * ElevenLabs
- */
-export type ElevenlabsTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'elevenlabs';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Voice
-     *
-     * ElevenLabs voice ID from your Voice Library.
-     */
-    voice?: string;
-    /**
-     * Speed
-     *
-     * Speed of the voice.
-     */
-    speed?: number;
-    /**
-     * Model
-     *
-     * ElevenLabs TTS model.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * ElevenLabs API base URL. Override to use a Data Residency endpoint (e.g. https://api.eu.residency.elevenlabs.io) for GDPR / HIPAA / regional compliance.
-     */
-    base_url?: string;
 };
 
 /**
@@ -3446,6 +2362,16 @@ export type EnvVarResponse = {
 };
 
 /**
+ * ErrorCondition
+ */
+export type ErrorCondition = {
+    /**
+     * Type
+     */
+    type?: 'error';
+};
+
+/**
  * ExotelConfigurationRequest
  */
 export type ExotelConfigurationRequest = {
@@ -3497,6 +2423,35 @@ export type ExternalPbxFieldMapping = {
      * Destination Field
      */
     destination_field: string;
+};
+
+/**
+ * FallbackPolicy[ServiceSelection]
+ */
+export type FallbackPolicyServiceSelection = {
+    /**
+     * Version
+     */
+    version?: 1;
+    /**
+     * Rules
+     */
+    rules?: Array<FallbackRuleServiceSelection>;
+};
+
+/**
+ * FallbackRule[ServiceSelection]
+ */
+export type FallbackRuleServiceSelection = {
+    /**
+     * Condition
+     */
+    condition: ({
+        type: 'no_output';
+    } & NoOutputCondition) | ({
+        type: 'error';
+    } & ErrorCondition);
+    target: ServiceSelection;
 };
 
 /**
@@ -3629,320 +2584,6 @@ export type FolderResponse = {
 };
 
 /**
- * Gemini 3.8 Live
- *
- * Gemini 3.8 Live on Google AI Studio, with 3.8's tool behaviour: tools are declared blocking so the agent waits for their results. Uses the same Google API key as Google Realtime.
- */
-export type GeminiLive38LlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'gemini_live_38';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Gemini 3.8 Live model on Google AI Studio (not Vertex).
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Voice the model speaks in.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code.
-     */
-    language?: string;
-    /**
-     * Turn End Silence Ms
-     *
-     * Silence (ms) before Gemini treats the caller's turn as finished. Empty uses Google's default (about 800). Lower replies sooner but can cut off callers who pause mid-sentence; 500-800 is typical.
-     */
-    turn_end_silence_ms?: number | null;
-    /**
-     * Interrupt Sensitivity
-     *
-     * How readily caller sound interrupts the bot. Low ignores short sounds like 'mhm' or 'haan' while the bot is speaking.
-     */
-    interrupt_sensitivity?: 'default' | 'low';
-    /**
-     * Interrupt Min Speech Ms
-     *
-     * Caller must speak this long (ms) before it counts as speech. Empty uses Google's default. About 400 skips short backchannels; higher makes real interruptions slower.
-     */
-    interrupt_min_speech_ms?: number | null;
-};
-
-/**
- * Gladia
- */
-export type GladiaSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'gladia';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Gladia STT model.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code.
-     */
-    language?: string;
-};
-
-/**
- * Google
- */
-export type GoogleLlmService = {
-    /**
-     * Provider
-     */
-    provider?: 'google';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Gemini model on Google AI Studio (not Vertex).
-     */
-    model?: string;
-};
-
-/**
- * Google Realtime
- */
-export type GoogleRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'google_realtime';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Gemini Live model on Google AI Studio (not Vertex).
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Voice the model speaks in.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code.
-     */
-    language?: string;
-};
-
-/**
- * Google Cloud
- */
-export type GoogleSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'google';
-    /**
-     * Api Key
-     *
-     * Not used for Google Cloud STT. Leave blank.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Google Cloud Speech-to-Text V2 recognition model.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * Primary BCP-47 language code for recognition.
-     */
-    language?: string;
-    /**
-     * Location
-     *
-     * Google Cloud Speech-to-Text region (for example 'global' or 'us-central1').
-     */
-    location?: string;
-    /**
-     * Credentials
-     *
-     * Paste the entire Google Cloud service-account JSON. If omitted, the server falls back to Application Default Credentials (ADC).
-     */
-    credentials?: string | null;
-};
-
-/**
- * Google Cloud
- */
-export type GoogleTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'google';
-    /**
-     * Api Key
-     *
-     * Not used for Google Cloud TTS. Leave blank.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Google Cloud low-latency TTS engine. Dograh maps this to Pipecat's streaming Google TTS service for Chirp 3 HD and Journey voices.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Google Cloud voice name. Use a Chirp 3 HD or Journey voice for streaming TTS.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * BCP-47 language code for synthesis.
-     */
-    language?: string;
-    /**
-     * Speed
-     *
-     * Speech speed multiplier for Google streaming TTS.
-     */
-    speed?: number;
-    /**
-     * Location
-     *
-     * Optional Google Cloud regional Text-to-Speech endpoint (for example 'us-central1'). Leave blank to use the default endpoint.
-     */
-    location?: string | null;
-    /**
-     * Credentials
-     *
-     * Paste the entire Google Cloud service-account JSON. If omitted, the server falls back to Application Default Credentials (ADC).
-     */
-    credentials?: string | null;
-};
-
-/**
- * Google Vertex
- */
-export type GoogleVertexLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'google_vertex';
-    /**
-     * Api Key
-     *
-     * Not used for Vertex AI — authentication is via the service account in `credentials` (or ADC). Leave blank.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Gemini model on Vertex AI.
-     */
-    model?: string;
-    /**
-     * Project Id
-     *
-     * Google Cloud project ID for Vertex AI.
-     */
-    project_id: string;
-    /**
-     * Location
-     *
-     * Vertex AI location, which decides where requests are processed. 'eu' and 'us' are multi-regions that keep processing inside that geography; a single region such as 'europe-west4' pins it further; 'global' routes anywhere in the world and carries no data residency guarantee. Model availability varies by location.
-     */
-    location?: string;
-    /**
-     * Credentials
-     *
-     * Paste the entire service-account JSON file contents. If omitted, falls back to Application Default Credentials (ADC).
-     */
-    credentials?: string | null;
-};
-
-/**
- * Google Vertex Realtime
- */
-export type GoogleVertexRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'google_vertex_realtime';
-    /**
-     * Api Key
-     *
-     * Not used for Vertex AI — authentication is via the service account in `credentials` (or ADC). Leave blank.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Vertex AI publisher/model identifier.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Voice the model speaks in.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * BCP-47 language code (e.g. 'en-US').
-     */
-    language?: string;
-    /**
-     * Project Id
-     *
-     * Google Cloud project ID for Vertex AI.
-     */
-    project_id: string;
-    /**
-     * Location
-     *
-     * Vertex AI location, which decides where requests are processed. 'eu' and 'us' are multi-regions that keep processing inside that geography; a single region such as 'europe-west4' pins it further; 'global' routes anywhere in the world and carries no data residency guarantee. Model availability varies by location.
-     */
-    location?: string;
-    /**
-     * Credentials
-     *
-     * Paste the entire service-account JSON file contents. If omitted, falls back to Application Default Credentials (ADC).
-     */
-    credentials?: string | null;
-};
-
-/**
  * GraphConstraints
  *
  * Per-node-type graph rules. WorkflowGraph enforces these at validation.
@@ -3972,52 +2613,6 @@ export type GraphConstraints = {
      * Max Instances
      */
     max_instances?: number | null;
-};
-
-/**
- * Grok Realtime
- */
-export type GrokRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'grok_realtime';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Grok realtime voice-agent model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Voice the model speaks in.
-     */
-    voice?: string;
-};
-
-/**
- * Groq
- */
-export type GroqLlmService = {
-    /**
-     * Provider
-     */
-    provider?: 'groq';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Groq-hosted model identifier.
-     */
-    model?: string;
 };
 
 /**
@@ -4082,34 +2677,6 @@ export type HealthResponse = {
      * Workflow Gen Enabled
      */
     workflow_gen_enabled: boolean;
-};
-
-/**
- * Hopper
- */
-export type HopperLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'hopper';
-    /**
-     * Api Key
-     *
-     * API key from your Hopper console.
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Hopper chat model.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Override only for a dedicated or self-hosted Hopper endpoint.
-     */
-    base_url?: string;
 };
 
 /**
@@ -4279,80 +2846,6 @@ export type HttpTransferResolverConfig = {
 };
 
 /**
- * Hugging Face
- *
- * Hosted Hugging Face Inference Providers API for usage-based inference.
- */
-export type HuggingFaceLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'huggingface';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Hugging Face chat-completion model identifier, optionally with provider suffix.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Hugging Face OpenAI-compatible chat-completions router base URL.
-     */
-    base_url?: string;
-    /**
-     * Bill To
-     *
-     * Optional Hugging Face organization or user to bill using X-HF-Bill-To.
-     */
-    bill_to?: string | null;
-};
-
-/**
- * Hugging Face
- *
- * Hosted Hugging Face Inference Providers API for usage-based inference.
- */
-export type HuggingFaceSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'huggingface';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Hugging Face ASR model identifier served through Inference Providers.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Hugging Face Inference Providers router base URL.
-     */
-    base_url?: string;
-    /**
-     * Bill To
-     *
-     * Optional Hugging Face organization or user to bill using X-HF-Bill-To.
-     */
-    bill_to?: string | null;
-    /**
-     * Return Timestamps
-     *
-     * Request timestamp chunks when supported by the selected provider/model.
-     */
-    return_timestamps?: boolean;
-};
-
-/**
  * ImpersonateRequest
  *
  * Request payload for superadmin impersonation.
@@ -4400,42 +2893,6 @@ export type ImpersonateResponse = {
      * Access Token
      */
     access_token: string;
-};
-
-/**
- * Inception
- *
- * Mercury diffusion models: very fast replies for live calls.
- */
-export type InceptionLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'inception';
-    /**
-     * Api Key
-     *
-     * API key from your Inception platform account.
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Mercury model ID. For Mercury Voice (enterprise), enter the model ID Inception gives you.
-     */
-    model?: string;
-    /**
-     * Reasoning Effort
-     *
-     * How much the model thinks before answering. Instant is the fastest and suits live calls; higher is smarter but slower. Mercury Voice has no instant and uses low instead.
-     */
-    reasoning_effort?: 'instant' | 'low' | 'medium' | 'high';
-    /**
-     * Base Url
-     *
-     * Override only for a dedicated Inception endpoint.
-     */
-    base_url?: string;
 };
 
 /**
@@ -4507,254 +2964,6 @@ export type InitiateCallRequest = {
      * From Phone Number Id
      */
     from_phone_number_id?: number | null;
-};
-
-/**
- * Inworld Realtime
- *
- * One Inworld session runs speech-to-text, any LLM through Inworld's router (OpenAI, Google, Anthropic...), and Inworld voices. Switch the LLM with the model field.
- */
-export type InworldRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'inworld_realtime';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * LLM, as <provider>/<model> through Inworld's router.
-     */
-    model?: string;
-    /**
-     * Stt Source
-     *
-     * inworld: Inworld transcribes the caller (the settings below). custom: any transcriber, set in the Transcriber tab; BotrixAI's turn-taking then decides when the caller has finished.
-     */
-    stt_source?: 'inworld' | 'custom';
-    /**
-     * Stt Model
-     *
-     * Speech-to-text model. Soniox heard Hindi brand names best in tests but ends turns more slowly.
-     */
-    stt_model?: string;
-    /**
-     * Language
-     *
-     * Language the caller speaks (hi, en...). Sent to speech-to-text and the voice.
-     */
-    language?: string | null;
-    /**
-     * Expected Words
-     *
-     * Words callers are likely to say, comma-separated: brand, product and place names (e.g. Vectus, Puff, Cool, Samba). Helps speech-to-text hear them correctly.
-     */
-    expected_words?: string | null;
-    /**
-     * Noise Reduction
-     *
-     * Inworld cleans the caller's audio before deciding they are speaking. far_field suits phone lines and speakerphones, near_field headsets.
-     */
-    noise_reduction?: 'off' | 'near_field' | 'far_field';
-    /**
-     * Temperature
-     *
-     * Lower is steadier and more literal. Empty uses the model's default.
-     */
-    temperature?: number | null;
-    /**
-     * Max Reply Tokens
-     *
-     * Longest reply the LLM may write, in tokens. Empty leaves it to the model.
-     */
-    max_reply_tokens?: number | null;
-    /**
-     * Reasoning Effort
-     *
-     * Thinking before replying, for models that can. none is fastest; higher adds delay.
-     */
-    reasoning_effort?: 'none' | 'minimal' | 'low' | 'medium' | 'high';
-    /**
-     * Top P
-     *
-     * Nucleus sampling, 0-1. Empty uses the model's default.
-     */
-    top_p?: number | null;
-    /**
-     * Frequency Penalty
-     *
-     * Positive values discourage repeating the same words.
-     */
-    frequency_penalty?: number | null;
-    /**
-     * Presence Penalty
-     *
-     * Positive values nudge the model toward new topics.
-     */
-    presence_penalty?: number | null;
-    /**
-     * Memory
-     *
-     * Inworld summarises the conversation every few turns so details from early in a long call are not lost.
-     */
-    memory?: boolean;
-    /**
-     * Tts Source
-     *
-     * inworld: an Inworld voice speaks the reply (the settings below). custom: any voice, set in the Voice tab; it also speaks the greeting word for word.
-     */
-    tts_source?: 'inworld' | 'custom';
-    /**
-     * Tts Model
-     *
-     * Voice model. Flash is faster and cheaper.
-     */
-    tts_model?: string;
-    /**
-     * Voice
-     *
-     * Inworld voice.
-     */
-    voice?: string;
-    /**
-     * Speed
-     *
-     * Speaking speed, 0.25-1.5. Empty uses 1.0.
-     */
-    speed?: number | null;
-    /**
-     * Delivery Mode
-     *
-     * stable is the most consistent; creative the most expressive (TTS-2 only).
-     */
-    delivery_mode?: 'default' | 'stable' | 'balanced' | 'creative';
-    /**
-     * Audio Start
-     *
-     * How the voice splits text before speaking. fast_start starts soonest; sentence and full_turn sound more natural but start later.
-     */
-    audio_start?: 'fast_start' | 'auto' | 'balanced' | 'sentence' | 'full_turn';
-    /**
-     * Turn Detection
-     *
-     * Who decides when the caller has finished. semantic_vad and server_vad: Inworld does (any sound it takes for speech can cancel the bot's reply). local: BotrixAI does, from the caller's noise-filtered audio; a turn always ends on silence, and the caller interrupts the bot only with real words. Works with any speech-to-text model.
-     */
-    turn_detection?: 'semantic_vad' | 'server_vad' | 'local';
-    /**
-     * Eagerness
-     *
-     * How soon the bot decides the caller has finished. Inworld's presets wait at most 2 s (low), 1 s (medium) or 0.8 s (high) of silence.
-     */
-    eagerness?: 'low' | 'medium' | 'high';
-    /**
-     * Speech Threshold
-     *
-     * 0-1; how clearly sound must be speech to count as the caller. Raise it (0.5-0.7) if background noise or echo interrupts the bot or keeps it waiting. Empty uses the eagerness preset (0.25-0.35).
-     */
-    speech_threshold?: number | null;
-    /**
-     * Min Silence Ms
-     *
-     * Shortest silence (ms) before the caller's turn can end. Empty uses the eagerness preset (750 / 400 / 160).
-     */
-    min_silence_ms?: number | null;
-    /**
-     * Max Silence Ms
-     *
-     * Silence (ms) after which the turn ends even if unsure. Empty uses the eagerness preset (2000 / 1000 / 800).
-     */
-    max_silence_ms?: number | null;
-    /**
-     * Turn Confidence
-     *
-     * 0-1; how sure Inworld must be that the caller finished before replying. Empty uses the eagerness preset (0.90 / 0.75 / 0.65).
-     */
-    turn_confidence?: number | null;
-    /**
-     * Server Threshold
-     *
-     * 0-1; how loud sound must be to count as speech with server_vad. Higher ignores more background noise. Empty uses 0.5.
-     */
-    server_threshold?: number | null;
-    /**
-     * Server Silence Ms
-     *
-     * Silence (ms) before the caller's turn ends with server_vad. Empty uses 1000.
-     */
-    server_silence_ms?: number | null;
-    /**
-     * Server Prefix Padding Ms
-     *
-     * Audio (ms) kept from before speech starts, so first syllables are not lost. Empty uses 200.
-     */
-    server_prefix_padding_ms?: number | null;
-    /**
-     * Local Min Words
-     *
-     * While the bot is speaking, words the caller must say before it stops. Noise and breaths have no words, so they can't cut it off.
-     */
-    local_min_words?: number;
-    /**
-     * Local Silence Secs
-     *
-     * Silence (seconds) after the caller stops before the bot replies. Higher lets callers pause mid-sentence.
-     */
-    local_silence_secs?: number;
-    /**
-     * Local Barge In Secs
-     *
-     * While the bot is speaking, unbroken speech (seconds) that also interrupts it, for when no transcript arrives in time.
-     */
-    local_barge_in_secs?: number;
-};
-
-/**
- * Inworld
- *
- * Inworld AI streaming text-to-speech with built-in and cloned voices. Defaults to the Ashley system voice on inworld-tts-2.
- */
-export type InworldTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'inworld';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Inworld TTS model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Inworld voice ID. Use Ashley for the default warm English voice, or a workspace voice ID for a cloned/custom voice.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * BCP-47 language code for synthesis.
-     */
-    language?: string;
-    /**
-     * Speed
-     *
-     * Speech speed multiplier.
-     */
-    speed?: number;
-    /**
-     * Delivery Mode
-     *
-     * Controls stability versus expressiveness for inworld-tts-2 (STABLE, BALANCED, or CREATIVE).
-     */
-    delivery_mode?: 'STABLE' | 'BALANCED' | 'CREATIVE';
 };
 
 /**
@@ -4899,40 +3108,6 @@ export type LeadResponse = {
      * Delivered
      */
     delivered: boolean;
-};
-
-/**
- * LMNT
- *
- * Stored LMNT configurations remain readable after the provider's retirement.
- */
-export type LmntTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'lmnt';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * LMNT TTS model. 'aurora' is the general-purpose model; 'blizzard' targets more expressive, conversational speech.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * LMNT voice ID. Use a stock voice name or a custom voice ID from your LMNT account.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * Language code for synthesis (e.g. 'en', 'es', 'fr', 'de', 'pt', 'zh', 'ko', 'hi').
-     */
-    language?: string;
 };
 
 /**
@@ -5258,119 +3433,61 @@ export type McpToolDefinition = {
 };
 
 /**
- * MiniMaxLLMConfiguration
+ * ModelConfigurationOverride
  */
-export type MiniMaxLlmConfiguration = {
+export type ModelConfigurationOverride = {
     /**
-     * Provider
+     * Model Configuration Uuid
      */
-    provider?: 'minimax';
+    model_configuration_uuid?: string | null;
     /**
-     * Api Key
+     * Mode
      */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * MiniMax chat model.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * MiniMax OpenAI-compatible API endpoint.
-     */
-    base_url?: string;
-    /**
-     * Temperature
-     *
-     * Sampling temperature. MiniMax requires > 0.
-     */
-    temperature?: number;
+    mode?: 'pipeline' | 'realtime' | null;
+    llm?: ServiceOverride | null;
+    llm_fallback?: FallbackPolicyServiceSelection | null;
+    stt?: ServiceOverride | null;
+    tts?: ServiceOverride | null;
+    realtime?: ServiceOverride | null;
+    embeddings?: ServiceOverride | null;
 };
 
 /**
- * MiniMaxTTSConfiguration
+ * ModelConfigurationPreview
  */
-export type MiniMaxTtsConfiguration = {
+export type ModelConfigurationPreview = {
     /**
-     * Provider
+     * Configuration
      */
-    provider?: 'minimax';
+    configuration: {
+        [key: string]: unknown;
+    };
     /**
-     * Api Key
+     * Provenance
      */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * MiniMax TTS model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * MiniMax voice ID.
-     */
-    voice?: string;
-    /**
-     * Base Url
-     *
-     * MiniMax TTS API endpoint (must include the /v1/t2a_v2 path). Defaults to the global endpoint; override with https://api.minimaxi.chat/v1/t2a_v2 (mainland China) or https://api-uw.minimax.io/v1/t2a_v2 (US-West).
-     */
-    base_url?: string;
-    /**
-     * Speed
-     *
-     * Speech speed (0.5 to 2.0).
-     */
-    speed?: number;
-    /**
-     * Group Id
-     *
-     * MiniMax Group ID (found in your MiniMax dashboard under Account → Group).
-     */
-    group_id: string;
+    provenance: Array<{
+        [key: string]: unknown;
+    }>;
 };
 
 /**
- * ModelConfigurationMetricPrice
+ * ModelConfigurationSpec
  */
-export type ModelConfigurationMetricPrice = {
+export type ModelConfigurationSpec = {
     /**
-     * Metric Code
+     * Version
      */
-    metric_code: string;
+    version?: 3;
     /**
-     * Display Name
+     * Mode
      */
-    display_name: string;
-    /**
-     * Unit
-     */
-    unit: string;
-    /**
-     * Price Per Minute
-     */
-    price_per_minute: number;
-    /**
-     * Currency
-     */
-    currency: string;
-    /**
-     * Rounding Policy
-     */
-    rounding_policy: string;
-};
-
-/**
- * ModelConfigurationPricingResponse
- *
- * MPS-owned effective prices relevant to model configuration choices.
- */
-export type ModelConfigurationPricingResponse = {
-    platform_usage?: ModelConfigurationMetricPrice | null;
-    dograh_model?: ModelConfigurationMetricPrice | null;
+    mode?: 'pipeline' | 'realtime';
+    llm: ServiceSelection;
+    llm_fallback?: FallbackPolicyServiceSelection | null;
+    stt?: ServiceSelection | null;
+    tts?: ServiceSelection | null;
+    realtime?: ServiceSelection | null;
+    embeddings?: ServiceSelection | null;
 };
 
 /**
@@ -5386,39 +3503,66 @@ export type MoveWorkflowToFolderRequest = {
 };
 
 /**
- * Murf
+ * NamedModelConfigurationCreate
  */
-export type MurfTtsConfiguration = {
+export type NamedModelConfigurationCreate = {
     /**
-     * Provider
+     * Name
      */
-    provider?: 'murf';
+    name: string;
+    configuration: ModelConfigurationSpec;
+};
+
+/**
+ * NamedModelConfigurationResponse
+ */
+export type NamedModelConfigurationResponse = {
     /**
-     * Api Key
+     * Uuid
      */
-    api_key: string | Array<string>;
+    uuid: string;
     /**
-     * Model
+     * Name
      */
-    model?: string;
+    name: string;
+    configuration: ModelConfigurationSpec;
     /**
-     * Voice
-     *
-     * Paste a Murf Voice ID from the Voice Library (ex- Will). Explore Voices
+     * Revision
      */
-    voice?: string;
+    revision: number;
     /**
-     * Locale
-     *
-     * Must be a locale your chosen voice supports, see the
+     * Is Active
      */
-    locale?: string;
+    is_active: boolean;
+};
+
+/**
+ * NamedModelConfigurationUpdate
+ */
+export type NamedModelConfigurationUpdate = {
     /**
-     * Base Url
-     *
-     * Uses the nearest server by default. Use regional endpoint for data residency.
+     * Name
      */
-    base_url?: string;
+    name?: string | null;
+    configuration?: ModelConfigurationSpec | null;
+    /**
+     * Revision
+     */
+    revision?: number | null;
+};
+
+/**
+ * NoOutputCondition
+ */
+export type NoOutputCondition = {
+    /**
+     * Type
+     */
+    type?: 'no_output';
+    /**
+     * After Ms
+     */
+    after_ms?: number;
 };
 
 /**
@@ -5648,244 +3792,6 @@ export type OnboardingStateUpdate = {
 };
 
 /**
- * OpenAI
- */
-export type OpenAiEmbeddingsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'openai';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * OpenAI embedding model.
-     */
-    model?: string;
-};
-
-/**
- * OpenAI
- */
-export type OpenAillmService = {
-    /**
-     * Provider
-     */
-    provider?: 'openai';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * OpenAI chat model to use.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Override only if using an OpenAI-compatible API (e.g. local LLM, proxy).
-     */
-    base_url?: string;
-};
-
-/**
- * OpenAI
- */
-export type OpenAiRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'openai_realtime';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Choose GPT-Live for full-duplex speech or a GPT-Realtime model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Voice the model speaks in.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code for input audio transcription (e.g. 'pt', 'es'). Improves transcription accuracy and latency. Leave unset to auto-detect.
-     */
-    language?: string | null;
-    /**
-     * Backend Model
-     *
-     * OpenAI Responses model that follows your workflow and calls tools. Uses the same API key; backend usage is billed separately from voice.
-     */
-    backend_model?: string;
-};
-
-/**
- * OpenAI
- */
-export type OpenAisttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'openai';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * OpenAI transcription model.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Override only if using an OpenAI-compatible API (e.g. local STT, proxy).
-     */
-    base_url?: string;
-};
-
-/**
- * OpenAI
- */
-export type OpenAittsService = {
-    /**
-     * Provider
-     */
-    provider?: 'openai';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * OpenAI TTS model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * OpenAI TTS voice name.
-     */
-    voice?: string;
-    /**
-     * Base Url
-     *
-     * Override only if using an OpenAI-compatible API (e.g. local TTS, proxy).
-     */
-    base_url?: string;
-};
-
-/**
- * Open Router
- */
-export type OpenRouterEmbeddingsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'openrouter';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * OpenRouter-hosted embedding model slug.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Override only if proxying OpenRouter through your own gateway.
-     */
-    base_url?: string;
-};
-
-/**
- * Open Router
- */
-export type OpenRouterLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'openrouter';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * OpenRouter model slug in 'vendor/model' form.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Override only if proxying OpenRouter through your own gateway.
-     */
-    base_url?: string;
-    /**
-     * Provider Order
-     *
-     * OpenRouter provider slugs to try first, in order, one per entry (e.g. groq), as listed on the model's OpenRouter page. Pinning a low-latency provider avoids OpenRouter's default price-weighted routing; other providers are still used if these are unavailable.
-     */
-    provider_order?: Array<string>;
-};
-
-/**
- * OrganizationAIModelConfigurationResponse
- */
-export type OrganizationAiModelConfigurationResponse = {
-    /**
-     * Configuration
-     */
-    configuration: {
-        [key: string]: unknown;
-    } | null;
-    /**
-     * Effective Configuration
-     */
-    effective_configuration: {
-        [key: string]: unknown;
-    };
-    /**
-     * Source
-     */
-    source: 'organization_v2' | 'legacy_user_v1' | 'empty';
-};
-
-/**
- * OrganizationAIModelConfigurationV2
- */
-export type OrganizationAiModelConfigurationV2 = {
-    /**
-     * Version
-     */
-    version?: 2;
-    /**
-     * Mode
-     */
-    mode: 'dograh' | 'byok';
-    dograh?: DograhManagedAiModelConfiguration | null;
-    byok?: ByokaiModelConfiguration | null;
-};
-
-/**
  * OrganizationConcurrentCallsResponse
  */
 export type OrganizationConcurrentCallsResponse = {
@@ -5963,11 +3869,7 @@ export type OrganizationModelServicesContext = {
     /**
      * Config Source
      */
-    config_source: 'organization_v2' | 'legacy_user_v1' | 'empty';
-    /**
-     * Has Model Configuration V2
-     */
-    has_model_configuration_v2: boolean;
+    config_source: 'organization_v3' | 'empty';
     /**
      * Managed Service Version
      */
@@ -6530,6 +4432,94 @@ export type PropertySpec = {
 export type PropertyType = 'string' | 'number' | 'boolean' | 'options' | 'multi_options' | 'fixed_collection' | 'json' | 'tool_refs' | 'document_refs' | 'recording_ref' | 'credential_ref' | 'mention_textarea' | 'url';
 
 /**
+ * ProviderConnectionCreate
+ */
+export type ProviderConnectionCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Credentials
+     */
+    credentials?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Connection Settings
+     */
+    connection_settings?: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * ProviderConnectionResponse
+ */
+export type ProviderConnectionResponse = {
+    /**
+     * Uuid
+     */
+    uuid: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Connection Settings
+     */
+    connection_settings: {
+        [key: string]: unknown;
+    };
+    /**
+     * Configured Credentials
+     */
+    configured_credentials: Array<string>;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+};
+
+/**
+ * ProviderConnectionUpdate
+ */
+export type ProviderConnectionUpdate = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Credentials
+     */
+    credentials?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Connection Settings
+     */
+    connection_settings?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Revision
+     */
+    revision?: number | null;
+};
+
+/**
  * ProviderSetupChecklist
  *
  * A configuration's setup progress, as computed by its provider.
@@ -6706,6 +4696,20 @@ export type PublicEmbedChatTurn = {
      * Assistant Messages
      */
     assistant_messages?: Array<PublicEmbedChatMessage> | null;
+};
+
+/**
+ * PublishWorkflowRequest
+ */
+export type PublishWorkflowRequest = {
+    /**
+     * Version Name
+     */
+    version_name?: string | null;
+    /**
+     * Change Description
+     */
+    change_description?: string | null;
 };
 
 /**
@@ -7000,114 +5004,6 @@ export type RewindTextChatSessionRequest = {
 };
 
 /**
- * Rime
- */
-export type RimeTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'rime';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Rime TTS model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Rime voice ID.
-     */
-    voice?: string;
-    /**
-     * Speed
-     *
-     * Speech speed multiplier.
-     */
-    speed?: number;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code.
-     */
-    language?: string;
-};
-
-/**
- * Rumik
- *
- * Rumik AI's Silk text-to-speech models (mulberry, muga).
- */
-export type RumikTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'rumik';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Rumik Silk model. 'mulberry' is fast and the right default for phone calls; 'muga' is more expressive, roughly 2x the cost.
-     */
-    model?: string;
-    /**
-     * Gateway Url
-     *
-     * Rumik AI gateway base URL. Override only for a dedicated deployment.
-     */
-    gateway_url?: string;
-    /**
-     * Voice
-     *
-     * Preset speaker voice. Only used by the 'mulberry' model.
-     */
-    voice?: string | null;
-    /**
-     * Description
-     *
-     * Natural-language voice/style description. Required by Rumik for the 'mulberry' model — customize this to match your agent's persona. Not used by 'muga'.
-     */
-    description?: string | null;
-    /**
-     * F0 Up Key
-     *
-     * Pitch shift in semitones for preset speaker voices.
-     */
-    f0_up_key?: number | null;
-    /**
-     * Temperature
-     *
-     * Sampling temperature. This is Rumik's own API default.
-     */
-    temperature?: number | null;
-    /**
-     * Top P
-     *
-     * Nucleus sampling value. This is Rumik's own API default.
-     */
-    top_p?: number | null;
-    /**
-     * Top K
-     *
-     * Top-k sampling value. This is Rumik's own API default.
-     */
-    top_k?: number | null;
-    /**
-     * Full Response Aggregation
-     *
-     * Buffer the complete LLM response before sending it to Rumik.
-     */
-    full_response_aggregation?: boolean;
-};
-
-/**
  * S3SignedUrlResponse
  */
 export type S3SignedUrlResponse = {
@@ -7179,108 +5075,6 @@ export type SipTransportDetails = {
      * Uri
      */
     uri: string;
-};
-
-/**
- * Sarvam
- */
-export type SarvamLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'sarvam';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Sarvam chat model. sarvam-105b-conversations is Sarvam's chat-tuned 105B model.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * Sarvam API base URL.
-     */
-    base_url?: string;
-    /**
-     * Temperature
-     *
-     * Sampling temperature. Sarvam recommends 0.5 for balanced conversational responses.
-     */
-    temperature?: number;
-};
-
-/**
- * Sarvam
- */
-export type SarvamSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'sarvam';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Sarvam STT model. saaras:v4 is Sarvam's latest and takes the agent's dictionary words as recognition hints; saaras:v3 is the previous generation.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * BCP-47 language code. Use unknown for automatic language detection.
-     */
-    language?: string;
-    /**
-     * Mode
-     *
-     * How the transcript is written. transcribe: in the spoken language's script, English words included ("मुझे बाथवेयर चाहिए"). codemix: English words stay in English letters ("मुझे bathware चाहिए"). translit: everything in English letters ("mujhe bathware chahiye"). verbatim: word for word, keeping fillers and repeats.
-     */
-    mode?: 'transcribe' | 'codemix' | 'translit' | 'verbatim';
-};
-
-/**
- * Sarvam
- */
-export type SarvamTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'sarvam';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Sarvam TTS model (voice list depends on this).
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Sarvam voice name or custom voice ID.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * BCP-47 Indian-language code (e.g. hi-IN, en-IN).
-     */
-    language?: string;
-    /**
-     * Speed
-     *
-     * Speech speed multiplier.
-     */
-    speed?: number;
 };
 
 /**
@@ -7410,6 +5204,38 @@ export type ServiceKeyResponse = {
 };
 
 /**
+ * ServiceOverride
+ */
+export type ServiceOverride = {
+    /**
+     * Settings
+     */
+    settings?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Provider Connection Uuid
+     */
+    provider_connection_uuid?: string | null;
+};
+
+/**
+ * ServiceSelection
+ */
+export type ServiceSelection = {
+    /**
+     * Settings
+     */
+    settings?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Provider Connection Uuid
+     */
+    provider_connection_uuid: string;
+};
+
+/**
  * SetEnvVarRequest
  */
 export type SetEnvVarRequest = {
@@ -7467,344 +5293,6 @@ export type SignupRequest = {
      * Name
      */
     name?: string | null;
-};
-
-/**
- * 60db
- *
- * Real-time transcription built for phone audio, with Hindi-English switching mid-sentence and the agent's dictionary words as spelling hints.
- */
-export type SixtyDbsttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'sixtydb';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * 60db speech-to-text model.
-     */
-    model?: string;
-    /**
-     * Languages
-     *
-     * Languages callers speak, at most five. Pick Hindi and English for Hinglish. Leave empty to detect any language, which picks wrong more often.
-     */
-    languages?: Array<string>;
-    /**
-     * Audio Enhancement
-     *
-     * Clean up noise and level before transcribing. 60db recommends it for phone audio.
-     */
-    audio_enhancement?: boolean;
-    /**
-     * Keep Short Answers
-     *
-     * 60db drops a short answer it is unsure of, such as a quiet "haan". On keeps what it heard instead, so the agent doesn't wait for an answer the caller already gave.
-     */
-    keep_short_answers?: boolean;
-};
-
-/**
- * Smallest AI
- *
- * Smallest AI ultralow-latency TTS (Waves) and STT (Pulse) APIs.
- */
-export type SmallestAisttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'smallest';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Smallest AI STT model. Supports 38 languages with real-time streaming.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code for transcription.
-     */
-    language?: string;
-};
-
-/**
- * Smallest AI
- *
- * Smallest AI ultralow-latency TTS (Waves) and STT (Pulse) APIs.
- */
-export type SmallestAittsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'smallest';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Smallest AI TTS model. lightning_v3.1_pro is the premium pool (American, British, Indian accents); lightning_v3.1 is the standard pool with 217 voices across 12 languages.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Smallest AI voice ID. Available voices differ by model: lightning_v3.1 has a broad multilingual pool; lightning_v3.1_pro has premium American, British, and Indian accent voices (English + Hindi only).
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code for synthesis.
-     */
-    language?: string;
-    /**
-     * Speed
-     *
-     * Speech speed multiplier (0.5 to 2.0).
-     */
-    speed?: number;
-};
-
-/**
- * Soniox
- *
- * Real-time transcription in 60+ languages, including Hindi and other Indian languages, with Hindi-English switching mid-sentence.
- */
-export type SonioxSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'soniox';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Soniox real-time model. stt-rt-v5 is the latest.
-     */
-    model?: string;
-    /**
-     * Languages
-     *
-     * Languages callers speak. Pick Hindi and English for Hinglish. Leave empty to detect any language.
-     */
-    languages?: Array<string>;
-    /**
-     * Strict Languages
-     *
-     * Only transcribe the languages above. Works best with a single language; for Hinglish callers leave it off, as Soniox may write English spoken with a Hindi accent in the wrong script.
-     */
-    strict_languages?: boolean;
-    /**
-     * Domain Context
-     *
-     * A short description of the calls, e.g. 'Think Gas PNG customer support: complaints, meter readings, BP numbers'. The agent's dictionary words are sent too.
-     */
-    domain_context?: string | null;
-    /**
-     * Use Soniox Turn Detection
-     *
-     * Let Soniox decide when the caller has finished speaking, from what they said. Off uses the agent's own turn detection.
-     */
-    use_soniox_turn_detection?: boolean;
-    /**
-     * Max Endpoint Delay Ms
-     *
-     * Longest wait (ms) before Soniox ends the turn. Empty uses Soniox's default.
-     */
-    max_endpoint_delay_ms?: number | null;
-    /**
-     * Endpoint Sensitivity
-     *
-     * -1 to 1; higher ends turns sooner. Empty uses Soniox's default.
-     */
-    endpoint_sensitivity?: number | null;
-    /**
-     * Endpoint Speed Level
-     *
-     * 0-3; higher answers sooner. Empty uses Soniox's default.
-     */
-    endpoint_speed_level?: number | null;
-};
-
-/**
- * Local Models (Speaches)
- *
- * Self-hosted OpenAI-compatible local models. See the Speaches project for setup and supported backends.
- */
-export type SpeachesLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'speaches';
-    /**
-     * Api Key
-     *
-     * Usually not required for self-hosted endpoints. Leave blank unless your server enforces one.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Model name as exposed by your OpenAI-compatible server.
-     */
-    model?: string;
-    /**
-     * Base Url
-     *
-     * OpenAI-compatible endpoint (Ollama, vLLM, etc.).
-     */
-    base_url?: string;
-};
-
-/**
- * Local Models (Speaches)
- *
- * Self-hosted OpenAI-compatible local models. See the Speaches project for setup and supported backends.
- */
-export type SpeachesSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'speaches';
-    /**
-     * Api Key
-     *
-     * Usually not required for self-hosted STT. Leave blank unless enforced.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Whisper model identifier as served by your STT endpoint.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code.
-     */
-    language?: string;
-    /**
-     * Base Url
-     *
-     * OpenAI-compatible STT endpoint (Speaches, etc.).
-     */
-    base_url?: string;
-};
-
-/**
- * Local Models (Speaches)
- *
- * Self-hosted OpenAI-compatible local models. See the Speaches project for setup and supported backends.
- */
-export type SpeachesTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'speaches';
-    /**
-     * Api Key
-     *
-     * Usually not required for self-hosted TTS. Leave blank unless enforced.
-     */
-    api_key?: string | Array<string> | null;
-    /**
-     * Model
-     *
-     * Model name as served by your TTS endpoint (e.g. Kokoro-FastAPI).
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Voice ID for the TTS engine.
-     */
-    voice?: string;
-    /**
-     * Base Url
-     *
-     * OpenAI-compatible TTS endpoint (Kokoro-FastAPI, etc.).
-     */
-    base_url?: string;
-    /**
-     * Speed
-     *
-     * Speech speed (0.25 to 4.0).
-     */
-    speed?: number;
-};
-
-/**
- * Speechify
- */
-export type SpeechifyTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'speechify';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Speechify TTS model. 'simba-3.2' is the streaming-native English model with the lowest latency; 'simba-3.0' adds German, Spanish, French, Italian, and Portuguese.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Speechify voice ID. Options are filtered to voices available for the selected model; a custom or cloned voice ID must support the selected model (see GET /v1/voices), or synthesis fails.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * Language code for synthesis (e.g. 'en', 'de', 'es', 'fr', 'it', 'pt-BR'). Options are filtered to the selected model's documented languages; simba-3.2 is documented as English-only.
-     */
-    language?: string;
-};
-
-/**
- * Speechmatics
- */
-export type SpeechmaticsSttConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'speechmatics';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Speechmatics Agent STT model.
-     */
-    model?: string;
-    /**
-     * Language
-     *
-     * ISO 639-1 language code.
-     */
-    language?: string;
 };
 
 /**
@@ -9432,6 +6920,7 @@ export type TriggerCallRequest = {
      * From Phone Number Id
      */
     from_phone_number_id?: number | null;
+    model_overrides?: ModelConfigurationOverride | null;
 };
 
 /**
@@ -9594,32 +7083,6 @@ export type TwilioConfigurationRequest = {
      * Twilio Auth Token
      */
     auth_token: string;
-};
-
-/**
- * Ultravox Realtime
- */
-export type UltravoxRealtimeLlmConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'ultravox_realtime';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Ultravox realtime voice-agent model.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Ultravox voice name or voice ID.
-     */
-    voice?: string;
 };
 
 /**
@@ -9819,6 +7282,22 @@ export type UpdateWorkflowStatusRequest = {
 };
 
 /**
+ * UpdateWorkflowVersionMetadataRequest
+ *
+ * Omitted fields are preserved; null clears a release note.
+ */
+export type UpdateWorkflowVersionMetadataRequest = {
+    /**
+     * Version Name
+     */
+    version_name?: string | null;
+    /**
+     * Change Description
+     */
+    change_description?: string | null;
+};
+
+/**
  * UsageHistoryResponse
  */
 export type UsageHistoryResponse = {
@@ -9933,52 +7412,6 @@ export type UserResponse = {
 };
 
 /**
- * Vakyam
- *
- * Vakyam AI's Raaga text-to-speech models, native to Indian languages.
- */
-export type VakyamTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'vakyam';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Model
-     *
-     * Vakyam TTS model identifier.
-     */
-    model?: string;
-    /**
-     * Voice
-     *
-     * Preset speaker voice - every voice speaks all eight supported languages, so any voice can be paired with any language below. Also accepts a custom cloned voice id beginning with 'vc_' (voice cloning is a Growth-plan feature).
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * BCP 47 language code understood by Vakyam.
-     */
-    language?: string;
-    /**
-     * Speed
-     *
-     * Speech rate multiplier.
-     */
-    speed?: number;
-    /**
-     * Base Url
-     *
-     * Vakyam API base URL. Override only for a dedicated deployment.
-     */
-    base_url?: string;
-};
-
-/**
  * ValidateWorkflowResponse
  */
 export type ValidateWorkflowResponse = {
@@ -10018,58 +7451,6 @@ export type ValidationError = {
     ctx?: {
         [key: string]: unknown;
     };
-};
-
-/**
- * Vartaloop
- *
- * Streaming Hinglish, Indian English and US English voices, with Hinglish number reading. Formerly Vartalaap.
- */
-export type VartalaapTtsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'vartalaap';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Voice
-     *
-     * Voice id. The voice sets the language: Hinglish, Indian English, Marathi (alpha) or US English, in that order in the list. The Expressive voices at the end (US English) also read mood and sound tags such as <warm>...</warm> or <laughs> when the agent's prompt asks for them. Details at
-     */
-    voice?: string;
-    /**
-     * Speed
-     *
-     * Speaking pace, 0.5 to 2. 1 keeps the voice's natural pace; pitch stays the same.
-     */
-    speed?: number;
-    /**
-     * Profile
-     *
-     * Output tuning. telephony is shaped for phone lines.
-     */
-    profile?: 'default' | 'telephony';
-    /**
-     * Digits
-     *
-     * How numbers are read: hi in Hindi (Marathi for Marathi voices), en in English, mixed for Hindi numbers with English codes, auto to decide from the sentence (Vartaloop's default for Marathi). English voices ignore it.
-     */
-    digits?: 'hi' | 'mixed' | 'en' | 'auto';
-    /**
-     * Temperature
-     *
-     * Lower is steadier, higher is more expressive (0 to 2).
-     */
-    temperature?: number;
-    /**
-     * Audio Format
-     *
-     * pcm16: 24 kHz, best quality, 12 paise per 1,000 characters. mulaw or alaw: 8 kHz phone audio, 10 paise per 1,000 characters; use them for phone calls only (mulaw for Indian and US lines), as browser calls would sound like a phone line.
-     */
-    audio_format?: 'pcm16' | 'mulaw' | 'alaw';
 };
 
 /**
@@ -11103,6 +8484,7 @@ export type WorkflowBillingSettingsResponse = {
  * WorkflowConfigurationDefaults
  */
 export type WorkflowConfigurationDefaults = {
+    model_configuration_override?: ModelConfigurationOverride | null;
     ambient_noise_configuration?: AmbientNoiseConfigurationDefaults;
     /**
      * Max Call Duration
@@ -11793,6 +9175,24 @@ export type WorkflowTemplateResponse = {
 };
 
 /**
+ * WorkflowVersionMetadataResponse
+ */
+export type WorkflowVersionMetadataResponse = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Version Name
+     */
+    version_name: string | null;
+    /**
+     * Change Description
+     */
+    change_description: string | null;
+};
+
+/**
  * WorkflowVersionResponse
  */
 export type WorkflowVersionResponse = {
@@ -11816,6 +9216,14 @@ export type WorkflowVersionResponse = {
      * Published At
      */
     published_at?: string | null;
+    /**
+     * Version Name
+     */
+    version_name?: string | null;
+    /**
+     * Change Description
+     */
+    change_description?: string | null;
     /**
      * Workflow Json
      */
@@ -11856,32 +9264,6 @@ export type WorkflowVersionSummaryResponse = {
      * Published At
      */
     published_at: string | null;
-};
-
-/**
- * xAI
- */
-export type XaittsConfiguration = {
-    /**
-     * Provider
-     */
-    provider?: 'xai';
-    /**
-     * Api Key
-     */
-    api_key: string | Array<string>;
-    /**
-     * Voice
-     *
-     * xAI voice persona.
-     */
-    voice?: string;
-    /**
-     * Language
-     *
-     * BCP-47 language code for synthesis (e.g. 'en', 'fr', 'de'), or 'auto' for automatic language detection.
-     */
-    language?: string;
 };
 
 export type InitiateCallApiV1TelephonyInitiateCallPostData = {
@@ -13343,8 +10725,59 @@ export type GetWorkflowVersionsApiV1WorkflowWorkflowIdVersionsGetResponses = {
 
 export type GetWorkflowVersionsApiV1WorkflowWorkflowIdVersionsGetResponse = GetWorkflowVersionsApiV1WorkflowWorkflowIdVersionsGetResponses[keyof GetWorkflowVersionsApiV1WorkflowWorkflowIdVersionsGetResponses];
 
+export type UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchData = {
+    body: UpdateWorkflowVersionMetadataRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * Workflow Id
+         */
+        workflow_id: number;
+        /**
+         * Definition Id
+         */
+        definition_id: number;
+    };
+    query?: never;
+    url: '/api/v1/workflow/{workflow_id}/versions/{definition_id}/metadata';
+};
+
+export type UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchError = UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchErrors[keyof UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchErrors];
+
+export type UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: WorkflowVersionMetadataResponse;
+};
+
+export type UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchResponse = UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchResponses[keyof UpdateWorkflowVersionMetadataApiV1WorkflowWorkflowIdVersionsDefinitionIdMetadataPatchResponses];
+
 export type PublishWorkflowApiV1WorkflowWorkflowIdPublishPostData = {
-    body?: never;
+    /**
+     * Request
+     */
+    body?: PublishWorkflowRequest | null;
     headers?: {
         /**
          * Authorization
@@ -15435,12 +12868,7 @@ export type ValidateUserConfigurationsApiV1UserConfigurationsUserValidateGetData
         'X-API-Key'?: string | null;
     };
     path?: never;
-    query?: {
-        /**
-         * Validity Ttl Seconds
-         */
-        validity_ttl_seconds?: number;
-    };
+    query?: never;
     url: '/api/v1/user/configurations/user/validate';
 };
 
@@ -15686,6 +13114,10 @@ export type GetVoicesApiV1UserConfigurationsVoicesProviderGetData = {
          * Accent
          */
         accent?: string | null;
+        /**
+         * Provider Connection Uuid
+         */
+        provider_connection_uuid?: string | null;
     };
     url: '/api/v1/user/configurations/voices/{provider}';
 };
@@ -17094,241 +14526,6 @@ export type GetTelephonyConfigWarningsApiV1OrganizationsTelephonyConfigWarningsG
 
 export type GetTelephonyConfigWarningsApiV1OrganizationsTelephonyConfigWarningsGetResponse = GetTelephonyConfigWarningsApiV1OrganizationsTelephonyConfigWarningsGetResponses[keyof GetTelephonyConfigWarningsApiV1OrganizationsTelephonyConfigWarningsGetResponses];
 
-export type GetModelConfigurationV2DefaultsApiV1OrganizationsModelConfigurationsV2DefaultsGetData = {
-    body?: never;
-    headers?: {
-        /**
-         * Authorization
-         */
-        authorization?: string | null;
-        /**
-         * X-Api-Key
-         */
-        'X-API-Key'?: string | null;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/organizations/model-configurations/v2/defaults';
-};
-
-export type GetModelConfigurationV2DefaultsApiV1OrganizationsModelConfigurationsV2DefaultsGetErrors = {
-    /**
-     * Not found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetModelConfigurationV2DefaultsApiV1OrganizationsModelConfigurationsV2DefaultsGetError = GetModelConfigurationV2DefaultsApiV1OrganizationsModelConfigurationsV2DefaultsGetErrors[keyof GetModelConfigurationV2DefaultsApiV1OrganizationsModelConfigurationsV2DefaultsGetErrors];
-
-export type GetModelConfigurationV2DefaultsApiV1OrganizationsModelConfigurationsV2DefaultsGetResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetData = {
-    body?: never;
-    headers?: {
-        /**
-         * Authorization
-         */
-        authorization?: string | null;
-        /**
-         * X-Api-Key
-         */
-        'X-API-Key'?: string | null;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/organizations/model-configurations/v2';
-};
-
-export type GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetErrors = {
-    /**
-     * Not found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetError = GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetErrors[keyof GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetErrors];
-
-export type GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetResponses = {
-    /**
-     * Successful Response
-     */
-    200: OrganizationAiModelConfigurationResponse;
-};
-
-export type GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetResponse = GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetResponses[keyof GetModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2GetResponses];
-
-export type SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutData = {
-    body: OrganizationAiModelConfigurationV2;
-    headers?: {
-        /**
-         * Authorization
-         */
-        authorization?: string | null;
-        /**
-         * X-Api-Key
-         */
-        'X-API-Key'?: string | null;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/organizations/model-configurations/v2';
-};
-
-export type SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutErrors = {
-    /**
-     * Not found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutError = SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutErrors[keyof SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutErrors];
-
-export type SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutResponses = {
-    /**
-     * Successful Response
-     */
-    200: OrganizationAiModelConfigurationResponse;
-};
-
-export type SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutResponse = SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutResponses[keyof SaveModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2PutResponses];
-
-export type GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetData = {
-    body?: never;
-    headers?: {
-        /**
-         * Authorization
-         */
-        authorization?: string | null;
-        /**
-         * X-Api-Key
-         */
-        'X-API-Key'?: string | null;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/organizations/model-configurations/v2/pricing';
-};
-
-export type GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetErrors = {
-    /**
-     * Not found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetError = GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetErrors[keyof GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetErrors];
-
-export type GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetResponses = {
-    /**
-     * Successful Response
-     */
-    200: ModelConfigurationPricingResponse;
-};
-
-export type GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetResponse = GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetResponses[keyof GetModelConfigurationPricingApiV1OrganizationsModelConfigurationsV2PricingGetResponses];
-
-export type PreviewModelConfigurationV2MigrationApiV1OrganizationsModelConfigurationsV2MigrationPreviewGetData = {
-    body?: never;
-    headers?: {
-        /**
-         * Authorization
-         */
-        authorization?: string | null;
-        /**
-         * X-Api-Key
-         */
-        'X-API-Key'?: string | null;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/v1/organizations/model-configurations/v2/migration-preview';
-};
-
-export type PreviewModelConfigurationV2MigrationApiV1OrganizationsModelConfigurationsV2MigrationPreviewGetErrors = {
-    /**
-     * Not found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type PreviewModelConfigurationV2MigrationApiV1OrganizationsModelConfigurationsV2MigrationPreviewGetError = PreviewModelConfigurationV2MigrationApiV1OrganizationsModelConfigurationsV2MigrationPreviewGetErrors[keyof PreviewModelConfigurationV2MigrationApiV1OrganizationsModelConfigurationsV2MigrationPreviewGetErrors];
-
-export type PreviewModelConfigurationV2MigrationApiV1OrganizationsModelConfigurationsV2MigrationPreviewGetResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostData = {
-    body?: never;
-    headers?: {
-        /**
-         * Authorization
-         */
-        authorization?: string | null;
-        /**
-         * X-Api-Key
-         */
-        'X-API-Key'?: string | null;
-    };
-    path?: never;
-    query?: {
-        /**
-         * Force
-         */
-        force?: boolean;
-    };
-    url: '/api/v1/organizations/model-configurations/v2/migrate';
-};
-
-export type MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostErrors = {
-    /**
-     * Not found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostError = MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostErrors[keyof MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostErrors];
-
-export type MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostResponses = {
-    /**
-     * Successful Response
-     */
-    200: OrganizationAiModelConfigurationResponse;
-};
-
-export type MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostResponse = MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostResponses[keyof MigrateModelConfigurationV2ApiV1OrganizationsModelConfigurationsV2MigratePostResponses];
-
 export type GetDispositionCodesApiV1OrganizationsDispositionCodesGetData = {
     body?: never;
     headers?: {
@@ -18392,6 +15589,644 @@ export type GetCampaignDefaultsApiV1OrganizationsCampaignDefaultsGetResponses = 
 };
 
 export type GetCampaignDefaultsApiV1OrganizationsCampaignDefaultsGetResponse = GetCampaignDefaultsApiV1OrganizationsCampaignDefaultsGetResponses[keyof GetCampaignDefaultsApiV1OrganizationsCampaignDefaultsGetResponses];
+
+export type GetModelConnectionCatalogData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/model-connections/catalog';
+};
+
+export type GetModelConnectionCatalogErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetModelConnectionCatalogError = GetModelConnectionCatalogErrors[keyof GetModelConnectionCatalogErrors];
+
+export type GetModelConnectionCatalogResponses = {
+    /**
+     * Response Get Model Connection Catalog
+     *
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type GetModelConnectionCatalogResponse = GetModelConnectionCatalogResponses[keyof GetModelConnectionCatalogResponses];
+
+export type ListProviderConnectionsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Include Archived
+         */
+        include_archived?: boolean;
+    };
+    url: '/api/v1/model-connections/provider-connections';
+};
+
+export type ListProviderConnectionsErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListProviderConnectionsError = ListProviderConnectionsErrors[keyof ListProviderConnectionsErrors];
+
+export type ListProviderConnectionsResponses = {
+    /**
+     * Response List Provider Connections
+     *
+     * Successful Response
+     */
+    200: Array<ProviderConnectionResponse>;
+};
+
+export type ListProviderConnectionsResponse = ListProviderConnectionsResponses[keyof ListProviderConnectionsResponses];
+
+export type CreateProviderConnectionData = {
+    body: ProviderConnectionCreate;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/model-connections/provider-connections';
+};
+
+export type CreateProviderConnectionErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateProviderConnectionError = CreateProviderConnectionErrors[keyof CreateProviderConnectionErrors];
+
+export type CreateProviderConnectionResponses = {
+    /**
+     * Successful Response
+     */
+    201: ProviderConnectionResponse;
+};
+
+export type CreateProviderConnectionResponse = CreateProviderConnectionResponses[keyof CreateProviderConnectionResponses];
+
+export type ArchiveProviderConnectionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * Connection Uuid
+         */
+        connection_uuid: string;
+    };
+    query?: never;
+    url: '/api/v1/model-connections/provider-connections/{connection_uuid}';
+};
+
+export type ArchiveProviderConnectionErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveProviderConnectionError = ArchiveProviderConnectionErrors[keyof ArchiveProviderConnectionErrors];
+
+export type ArchiveProviderConnectionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ArchiveProviderConnectionResponse = ArchiveProviderConnectionResponses[keyof ArchiveProviderConnectionResponses];
+
+export type UpdateProviderConnectionData = {
+    body: ProviderConnectionUpdate;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * Connection Uuid
+         */
+        connection_uuid: string;
+    };
+    query?: never;
+    url: '/api/v1/model-connections/provider-connections/{connection_uuid}';
+};
+
+export type UpdateProviderConnectionErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateProviderConnectionError = UpdateProviderConnectionErrors[keyof UpdateProviderConnectionErrors];
+
+export type UpdateProviderConnectionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProviderConnectionResponse;
+};
+
+export type UpdateProviderConnectionResponse = UpdateProviderConnectionResponses[keyof UpdateProviderConnectionResponses];
+
+export type RestoreProviderConnectionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * Connection Uuid
+         */
+        connection_uuid: string;
+    };
+    query?: never;
+    url: '/api/v1/model-connections/provider-connections/{connection_uuid}/restore';
+};
+
+export type RestoreProviderConnectionErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreProviderConnectionError = RestoreProviderConnectionErrors[keyof RestoreProviderConnectionErrors];
+
+export type RestoreProviderConnectionResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProviderConnectionResponse;
+};
+
+export type RestoreProviderConnectionResponse = RestoreProviderConnectionResponses[keyof RestoreProviderConnectionResponses];
+
+export type ListNamedModelConfigurationsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Include Archived
+         */
+        include_archived?: boolean;
+    };
+    url: '/api/v1/model-connections/model-configurations';
+};
+
+export type ListNamedModelConfigurationsErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListNamedModelConfigurationsError = ListNamedModelConfigurationsErrors[keyof ListNamedModelConfigurationsErrors];
+
+export type ListNamedModelConfigurationsResponses = {
+    /**
+     * Response List Named Model Configurations
+     *
+     * Successful Response
+     */
+    200: Array<NamedModelConfigurationResponse>;
+};
+
+export type ListNamedModelConfigurationsResponse = ListNamedModelConfigurationsResponses[keyof ListNamedModelConfigurationsResponses];
+
+export type CreateNamedModelConfigurationData = {
+    body: NamedModelConfigurationCreate;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/model-connections/model-configurations';
+};
+
+export type CreateNamedModelConfigurationErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateNamedModelConfigurationError = CreateNamedModelConfigurationErrors[keyof CreateNamedModelConfigurationErrors];
+
+export type CreateNamedModelConfigurationResponses = {
+    /**
+     * Successful Response
+     */
+    201: NamedModelConfigurationResponse;
+};
+
+export type CreateNamedModelConfigurationResponse = CreateNamedModelConfigurationResponses[keyof CreateNamedModelConfigurationResponses];
+
+export type ArchiveNamedModelConfigurationData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * Configuration Uuid
+         */
+        configuration_uuid: string;
+    };
+    query?: never;
+    url: '/api/v1/model-connections/model-configurations/{configuration_uuid}';
+};
+
+export type ArchiveNamedModelConfigurationErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ArchiveNamedModelConfigurationError = ArchiveNamedModelConfigurationErrors[keyof ArchiveNamedModelConfigurationErrors];
+
+export type ArchiveNamedModelConfigurationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type ArchiveNamedModelConfigurationResponse = ArchiveNamedModelConfigurationResponses[keyof ArchiveNamedModelConfigurationResponses];
+
+export type GetNamedModelConfigurationData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * Configuration Uuid
+         */
+        configuration_uuid: string;
+    };
+    query?: never;
+    url: '/api/v1/model-connections/model-configurations/{configuration_uuid}';
+};
+
+export type GetNamedModelConfigurationErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetNamedModelConfigurationError = GetNamedModelConfigurationErrors[keyof GetNamedModelConfigurationErrors];
+
+export type GetNamedModelConfigurationResponses = {
+    /**
+     * Successful Response
+     */
+    200: NamedModelConfigurationResponse;
+};
+
+export type GetNamedModelConfigurationResponse = GetNamedModelConfigurationResponses[keyof GetNamedModelConfigurationResponses];
+
+export type UpdateNamedModelConfigurationData = {
+    body: NamedModelConfigurationUpdate;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * Configuration Uuid
+         */
+        configuration_uuid: string;
+    };
+    query?: never;
+    url: '/api/v1/model-connections/model-configurations/{configuration_uuid}';
+};
+
+export type UpdateNamedModelConfigurationErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateNamedModelConfigurationError = UpdateNamedModelConfigurationErrors[keyof UpdateNamedModelConfigurationErrors];
+
+export type UpdateNamedModelConfigurationResponses = {
+    /**
+     * Successful Response
+     */
+    200: NamedModelConfigurationResponse;
+};
+
+export type UpdateNamedModelConfigurationResponse = UpdateNamedModelConfigurationResponses[keyof UpdateNamedModelConfigurationResponses];
+
+export type RestoreNamedModelConfigurationData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path: {
+        /**
+         * Configuration Uuid
+         */
+        configuration_uuid: string;
+    };
+    query?: never;
+    url: '/api/v1/model-connections/model-configurations/{configuration_uuid}/restore';
+};
+
+export type RestoreNamedModelConfigurationErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RestoreNamedModelConfigurationError = RestoreNamedModelConfigurationErrors[keyof RestoreNamedModelConfigurationErrors];
+
+export type RestoreNamedModelConfigurationResponses = {
+    /**
+     * Successful Response
+     */
+    200: NamedModelConfigurationResponse;
+};
+
+export type RestoreNamedModelConfigurationResponse = RestoreNamedModelConfigurationResponses[keyof RestoreNamedModelConfigurationResponses];
+
+export type GetDefaultModelConfigurationData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/model-connections/default';
+};
+
+export type GetDefaultModelConfigurationErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetDefaultModelConfigurationError = GetDefaultModelConfigurationErrors[keyof GetDefaultModelConfigurationErrors];
+
+export type GetDefaultModelConfigurationResponses = {
+    /**
+     * Successful Response
+     */
+    200: DefaultModelConfigurationResponse;
+};
+
+export type GetDefaultModelConfigurationResponse = GetDefaultModelConfigurationResponses[keyof GetDefaultModelConfigurationResponses];
+
+export type SetDefaultModelConfigurationData = {
+    body: DefaultModelConfigurationRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/model-connections/default';
+};
+
+export type SetDefaultModelConfigurationErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetDefaultModelConfigurationError = SetDefaultModelConfigurationErrors[keyof SetDefaultModelConfigurationErrors];
+
+export type SetDefaultModelConfigurationResponses = {
+    /**
+     * Successful Response
+     */
+    200: DefaultModelConfigurationResponse;
+};
+
+export type SetDefaultModelConfigurationResponse = SetDefaultModelConfigurationResponses[keyof SetDefaultModelConfigurationResponses];
+
+export type PreviewModelConfigurationData = {
+    body: ModelConfigurationOverride;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+        /**
+         * X-Api-Key
+         */
+        'X-API-Key'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/model-connections/resolve';
+};
+
+export type PreviewModelConfigurationErrors = {
+    /**
+     * Not found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PreviewModelConfigurationError = PreviewModelConfigurationErrors[keyof PreviewModelConfigurationErrors];
+
+export type PreviewModelConfigurationResponses = {
+    /**
+     * Successful Response
+     */
+    200: ModelConfigurationPreview;
+};
+
+export type PreviewModelConfigurationResponse = PreviewModelConfigurationResponses[keyof PreviewModelConfigurationResponses];
 
 export type GetSignedUrlApiV1S3SignedUrlGetData = {
     body?: never;

@@ -105,12 +105,8 @@ def terminal_call(monkeypatch, no_disposition_mapping):
         "campaign_call_dispatcher",
         SimpleNamespace(release_call_slot=release),
     )
-    # BotrixAI counts campaign health when a call's pipeline finishes, never
-    # from carrier callbacks; patch the shared breaker to prove it stays idle.
     monkeypatch.setattr(
-        circuit_breaker_module.circuit_breaker,
-        "record_and_evaluate",
-        breaker.record_and_evaluate,
+        "api.services.campaign.circuit_breaker.circuit_breaker", breaker
     )
     monkeypatch.setattr(
         status_processor,

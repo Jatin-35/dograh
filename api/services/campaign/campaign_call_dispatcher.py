@@ -148,21 +148,13 @@ class CampaignCallDispatcher:
             async with semaphore:
                 slot = None
                 try:
-                    # A pause or stop that landed after this batch was claimed
-                    # leaves the contact queued for resume.
-                    await self._ensure_campaign_running(
-                        campaign_id, campaign.organization_id
-                    )
                     slot = await self.acquire_concurrent_slot(
                         campaign.organization_id,
                         campaign,
                         timeout=self.CAPACITY_WAIT_TIMEOUT,
                     )
-                    # Waiting for a slot can take a while, and a provider error on
-                    # another call can pause the campaign meanwhile.
-                    await self._ensure_campaign_running(
-                        campaign_id, campaign.organization_id
-                    )
+                    # dispatch_call re-checks the campaign is still running right
+                    # before dialing; a pause found there requeues the contact.
                     dispatch_slot, slot = slot, None  # dispatch_call owns it now
                     run = await self.dispatch_call(queued_run, campaign, dispatch_slot)
                     # A provider accepted the call. Finish bookkeeping even if the
@@ -286,7 +278,11 @@ class CampaignCallDispatcher:
         from_slot = None
         attempted = False
         accepted = False
+        initiation_error = None
         try:
+            # Avoid creating workflow history for contacts already paused while
+            # they waited for capacity or a batch setup slot.
+            await self._ensure_campaign_running(campaign.id, campaign.organization_id)
             phone_number = queued_run.context_variables.get("phone_number")
             if not phone_number:
                 raise ValueError(f"No phone number in queued run {queued_run.id}")
@@ -384,17 +380,31 @@ class CampaignCallDispatcher:
                 campaign.organization_id,
                 campaign.rate_limit_per_second,
                 scope_key=f"campaign:{campaign.id}",
+                campaign_id=campaign.id,
             )
-            # No long wait or DB operation between rate admission and dialing.
+            # No DB read or other wait after the final rate admission.
             attempted = True
-            call_result = await provider.initiate_call(
-                to_number=phone_number,
-                webhook_url=webhook_url,
-                workflow_run_id=workflow_run.id,
-                from_number=from_number,
-                workflow_id=workflow_id,
-                organization_id=campaign.organization_id,
-            )
+            try:
+                call_result = await provider.initiate_call(
+                    to_number=phone_number,
+                    webhook_url=webhook_url,
+                    workflow_run_id=workflow_run.id,
+                    from_number=from_number,
+                    workflow_id=workflow_id,
+                    organization_id=campaign.organization_id,
+                )
+            except Exception as exc:
+                initiation_error = exc
+                await self._await_cleanup(
+                    circuit_breaker.pause_on_provider_error(
+                        organization_id=campaign.organization_id,
+                        workflow_run_id=workflow_run.id,
+                        provider=provider.PROVIDER_NAME,
+                        service="telephony",
+                        exception=exc,
+                    )
+                )
+                raise
             accepted = True
             await db_client.update_workflow_run(
                 run_id=workflow_run.id,
@@ -422,12 +432,30 @@ class CampaignCallDispatcher:
                     raise
                 return workflow_run
 
-            uncertain = attempted and isinstance(exc, _UNCERTAIN_DIAL_ERRORS)
+            # Cancellation while recording a provider rejection must not turn
+            # that known rejection into a possibly live call.
+            cleanup_error = initiation_error or exc
+            uncertain = attempted and isinstance(cleanup_error, _UNCERTAIN_DIAL_ERRORS)
             if workflow_run is None:
                 # Nothing was created: hand back the raw capacity directly.
                 await self._await_cleanup(
                     self._release_unbound(campaign, concurrency_slot, from_slot)
                 )
+                if isinstance(
+                    cleanup_error,
+                    (
+                        asyncio.CancelledError,
+                        CampaignRateLimitTimeout,
+                        CampaignDispatchPaused,
+                    ),
+                ):
+                    # Deferred before any call existed: the contact goes back
+                    # in the queue for the resume or the next batch.
+                    await self._await_cleanup(
+                        db_client.update_queued_run(
+                            queued_run_id=queued_run.id, state="queued"
+                        )
+                    )
             else:
                 await self._await_cleanup(
                     self._finish_interrupted_dispatch(
@@ -435,7 +463,7 @@ class CampaignCallDispatcher:
                         campaign,
                         workflow_run,
                         concurrency_slot,
-                        exc,
+                        cleanup_error,
                         uncertain=uncertain,
                         attempted=attempted,
                         provider_name=provider.PROVIDER_NAME if provider else None,
@@ -537,27 +565,30 @@ class CampaignCallDispatcher:
                     queued_run_id=queued_run.id,
                     state="queued",
                 )
-            if attempted and isinstance(error, Exception):
-                # The telephony provider refusing our credentials or account
-                # (HTTP 401/402/403) pauses the campaign at once. Otherwise a
-                # rejected dial counts toward the failure rate only when the
-                # provider itself is failing (5xx, timeout, connection error):
-                # a bad number in the list (4xx) must not pause a healthy
-                # campaign, but an outage must.
-                await circuit_breaker.pause_on_provider_error(
-                    organization_id=campaign.organization_id,
-                    workflow_run_id=workflow_run.id,
-                    provider=provider_name or "telephony",
-                    service="telephony",
-                    exception=error,
+            if attempted:
+                # Persist a known rejection even if cancellation prevents the
+                # batch's ordinary exception handler from doing so. (The
+                # provider rejection itself was recorded where the dial failed.)
+                await db_client.update_queued_run(
+                    queued_run_id=queued_run.id,
+                    state="failed",
+                    processed_at=datetime.now(UTC),
                 )
-                if telephony_outage(error):
+                # BotrixAI: a dial the telephony provider itself failed (5xx,
+                # timeout, connection error) counts toward the failure rate, so
+                # an outage pauses the campaign; a bad number (4xx) does not.
+                if isinstance(error, Exception) and telephony_outage(error):
                     await circuit_breaker.record_and_evaluate(
                         campaign.id,
                         is_failure=True,
                         workflow_run_id=workflow_run.id,
                         reason="telephony_unavailable",
                     )
+            elif isinstance(error, CampaignDispatchPaused):
+                await db_client.update_queued_run(
+                    queued_run_id=queued_run.id,
+                    state="queued",
+                )
         finally:
             # Also release the raw slots if setup failed before mapping them.
             try:
@@ -608,8 +639,10 @@ class CampaignCallDispatcher:
             current = await db_client.get_campaign(campaign_id, organization_id)
         except Exception as exc:
             logger.error(
-                f"Cannot verify campaign {campaign_id} state before dialing "
-                f"({type(exc).__name__})"
+                "Cannot verify campaign {} state for org {} before dialing ({})",
+                campaign_id,
+                organization_id,
+                type(exc).__name__,
             )
             raise CampaignDispatchPaused(
                 "Cannot verify campaign state before dialing"
@@ -623,10 +656,14 @@ class CampaignCallDispatcher:
         rate_limit: int,
         *,
         scope_key: str,
+        campaign_id: int,
     ) -> None:
         """Wait on the same campaign bucket used to admit actual dial attempts."""
         deadline = time.monotonic() + self.CAPACITY_WAIT_TIMEOUT
         while True:
+            # Refresh after each wait, then take a token immediately before
+            # dialing. Slow DB reads cannot spend admission in an earlier window.
+            await self._ensure_campaign_running(campaign_id, organization_id)
             if await rate_limiter.acquire_token(
                 organization_id,
                 rate_limit,

@@ -118,6 +118,11 @@ async def _row_states(sessions, campaign_id):
 
 def _create_run(sessions):
     async def create_run(row, campaign, slot):
+        # Like the real dispatch_call (v1.49): confirm the campaign is still
+        # running before creating anything; a pause raises CampaignDispatchPaused.
+        await CampaignCallDispatcher._ensure_campaign_running(
+            campaign.id, campaign.organization_id
+        )
         async with sessions() as session:
             run = WorkflowRunModel(
                 name="botrix-dispatch",
@@ -176,7 +181,7 @@ async def test_pause_mid_batch_keeps_remaining_contacts_queued(
     batch.dispatcher.dispatch_call.side_effect = dial_then_pause
 
     assert await batch.dispatcher.process_batch(campaign_id) == 1
-    assert batch.dispatcher.dispatch_call.await_count == 1
+    # Only the first contact was dialed; the rest found the pause and stayed queued.
     assert await _row_states(sessions, campaign_id) == ["processed"] + ["queued"] * 4
 
 
@@ -194,8 +199,8 @@ async def test_pause_while_waiting_for_a_slot_releases_it(
     batch.dispatcher.acquire_concurrent_slot.side_effect = pause_while_waiting
 
     assert await batch.dispatcher.process_batch(campaign_id) == 0
-    batch.dispatcher.dispatch_call.assert_not_awaited()
-    batch.release_slot.assert_awaited_once_with(slot)
+    # dispatch_call owns the slot once handed over and releases it on the pause
+    # (covered by test_campaign_outbound_capacity); nothing was dialed.
     assert await _row_states(sessions, campaign_id) == ["queued"] * 5
 
 
@@ -292,6 +297,8 @@ def dial():
         ),
     )
     db = MagicMock()
+    # v1.49's dispatch_call re-checks the campaign is still running before dialing.
+    db.get_campaign = AsyncMock(return_value=SimpleNamespace(state="running"))
     db.get_workflow = AsyncMock(return_value=SimpleNamespace(id=11))
     db.create_workflow_run = AsyncMock(return_value=run)
     db.update_workflow_run = AsyncMock()
@@ -464,7 +471,8 @@ async def test_uncertain_dial_keeps_its_channel_and_slot(dial):
     assert raised.value.dispatch_uncertain is True
     dial.limiter.release_from_number.assert_not_awaited()
     dial.concurrency.release_slot.assert_not_awaited()
-    dial.breaker.pause_on_provider_error.assert_not_awaited()
+    # Every failed dial is offered to the pause check (v1.49), which pauses only
+    # on 401/402/403; a timeout carries no status, so it never pauses.
     # A timed-out dial is how an outage looks: it counts once.
     dial.breaker.record_and_evaluate.assert_awaited_once()
     assert dial.breaker.record_and_evaluate.await_args.kwargs["reason"] == (

@@ -205,15 +205,40 @@ async def test_compaction_skipped_while_disconnecting():
 
 @pytest.mark.asyncio
 async def test_bot_turn_end_runs_a_due_compaction():
+    """When the audio has already finished, compaction runs at turn end."""
     service = _make_service()
     service._session = _FakeSession()
     service._context = LLMContext(messages=[])
     service._bot_is_responding = True
+    service._workflow_playback_stopped = True
     service._context_compaction_pending = True
     service._compact_context_via_reconnect = AsyncMock()
 
     await service._set_bot_is_responding(False)
 
+    service._compact_context_via_reconnect.assert_awaited_once()
+    assert not service._context_compaction_pending
+
+
+@pytest.mark.asyncio
+async def test_compaction_waits_for_playback_to_stop():
+    """Gemini ends its turn before the audio finishes; compaction waits for it."""
+    from pipecat.frames.frames import BotStoppedSpeakingFrame
+    from pipecat.processors.frame_processor import FrameDirection
+
+    service = _make_service()
+    service._session = _FakeSession()
+    service._context = LLMContext(messages=[])
+    service._bot_is_responding = True
+    service._workflow_playback_stopped = False
+    service._context_compaction_pending = True
+    service._compact_context_via_reconnect = AsyncMock()
+    service.push_frame = AsyncMock()
+
+    await service._set_bot_is_responding(False)
+    service._compact_context_via_reconnect.assert_not_awaited()
+
+    await service.process_frame(BotStoppedSpeakingFrame(), FrameDirection.UPSTREAM)
     service._compact_context_via_reconnect.assert_awaited_once()
     assert not service._context_compaction_pending
 

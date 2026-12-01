@@ -24,8 +24,6 @@ from pipecat.services.inworld.realtime import events
 
 from api.schemas.ai_model_configuration import (
     EffectiveAIModelConfiguration,
-    OrganizationAIModelConfigurationV2,
-    compile_ai_model_configuration_v2,
 )
 from api.services.configuration.registry import InworldRealtimeLLMConfiguration
 from api.services.pipecat.pipeline_builder import build_realtime_pipeline
@@ -42,44 +40,72 @@ STT = {"provider": "deepgram", "api_key": "dg-k", "model": "nova-3-general"}
 TTS = {"provider": "elevenlabs", "api_key": "el-k", "model": "eleven_flash_v2_5", "voice": "Rachel"}
 
 
-def _v2(realtime_extra=None, stt=True, tts=True):
-    realtime = {
+def _effective(realtime_extra=None, stt=True, tts=True):
+    """The call-time configuration of a realtime agent on Inworld Realtime."""
+    config = {
         "realtime": {"provider": "inworld_realtime", "api_key": "inworld-real-secret", **(realtime_extra or {})},
         "llm": {"provider": "openai", "api_key": "llm-k", "model": "gpt-4.1"},
+        "is_realtime": True,
     }
     if stt:
-        realtime["stt"] = STT
+        config["stt"] = STT
     if tts:
-        realtime["tts"] = TTS
-    return OrganizationAIModelConfigurationV2.model_validate(
-        {"version": 2, "mode": "byok", "byok": {"mode": "realtime", "realtime": realtime}}
-    )
+        config["tts"] = TTS
+    return EffectiveAIModelConfiguration.model_validate(config)
 
 
 # ── Saved configuration ───────────────────────────────────────────────
 
 
 def test_a_realtime_config_carries_its_custom_transcriber_and_voice():
-    effective = compile_ai_model_configuration_v2(_v2({"stt_source": "custom", "tts_source": "custom"}))
+    effective = _effective({"stt_source": "custom", "tts_source": "custom"})
     assert effective.is_realtime is True
     assert effective.stt.provider == "deepgram"
     assert effective.tts.provider == "elevenlabs"
 
 
 def test_realtime_configs_without_them_still_work():
-    effective = compile_ai_model_configuration_v2(_v2(stt=False, tts=False))
+    effective = _effective(stt=False, tts=False)
     assert effective.stt is None and effective.tts is None
 
 
-def test_botrix_managed_stt_is_refused_inside_byok_realtime():
-    with pytest.raises(ValueError):
-        OrganizationAIModelConfigurationV2.model_validate({
-            "version": 2, "mode": "byok", "byok": {"mode": "realtime", "realtime": {
-                "realtime": {"provider": "inworld_realtime", "api_key": "k"},
-                "llm": {"provider": "openai", "api_key": "x", "model": "gpt-4.1"},
-                "stt": {"provider": "dograh", "api_key": "x", "model": "default"},
-            }},
-        })
+@pytest.mark.parametrize("settings,roles", [
+    ({}, set()),
+    ({"stt_source": "custom"}, {"stt"}),
+    ({"tts_source": "custom"}, {"tts"}),
+    ({"stt_source": "custom", "tts_source": "custom"}, {"stt", "tts"}),
+    ({"stt_tts_source": "dograh"}, {"stt", "tts"}),
+])
+def test_a_realtime_setup_keeps_stt_tts_only_for_inworlds_custom_sources(settings, roles):
+    """A realtime agent's leftover pipeline STT/TTS is still ignored; only
+    Inworld Realtime's custom sources make them part of the call."""
+    from api.services.configuration.model_connections import _active_roles
+
+    assert _active_roles("realtime", settings) == {"llm", "embeddings", "realtime"} | roles
+    assert _active_roles("pipeline", settings) == {"llm", "embeddings", "stt", "tts"}
+
+
+def test_the_catalog_migration_keeps_custom_stt_tts_of_a_realtime_setup():
+    import importlib.util
+    from pathlib import Path
+
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "alembic" / "versions" / "b3c1d9e4f7a2_backfill_model_catalog_v3.py"
+    )
+    spec = importlib.util.spec_from_file_location("backfill_model_catalog_v3_inworld", path)
+    migration = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    sections = {
+        "realtime": {"provider": "inworld_realtime", "stt_source": "custom"},
+        "llm": {"provider": "openai"},
+        "stt": STT,
+        "tts": TTS,
+    }
+    mode, kept = migration._complete("realtime", sections)
+    assert mode == "realtime" and set(kept) == {"realtime", "llm", "stt"}
+    sections["realtime"] = {"provider": "inworld_realtime"}
+    assert set(migration._complete("realtime", sections)[1]) == {"realtime", "llm"}
 
 
 def test_both_sources_default_to_inworld():
@@ -96,13 +122,13 @@ def test_agents_saved_with_the_combined_switch_keep_their_custom_providers():
 
 
 def test_old_saved_value_survives_the_full_saved_config_too():
-    effective = compile_ai_model_configuration_v2(_v2({"stt_tts_source": "dograh"}))
+    effective = _effective({"stt_tts_source": "dograh"})
     assert realtime_uses_custom_stt(effective) and realtime_uses_custom_tts(effective)
 
 
 @pytest.mark.parametrize("stt,tts", [("custom", "custom"), ("custom", "inworld"), ("inworld", "custom"), ("inworld", "inworld")])
 def test_each_side_is_read_on_its_own(stt, tts):
-    cfg = compile_ai_model_configuration_v2(_v2({"stt_source": stt, "tts_source": tts}))
+    cfg = _effective({"stt_source": stt, "tts_source": tts})
     assert realtime_uses_custom_stt(cfg) is (stt == "custom")
     assert realtime_uses_custom_tts(cfg) is (tts == "custom")
 
@@ -218,7 +244,7 @@ def _audio(n=20):
     ("inworld", "custom", False, True), ("inworld", "inworld", False, False),
 ])
 def test_factory_sets_each_side(stt, tts, text_in, text_out):
-    cfg = compile_ai_model_configuration_v2(_v2({"stt_source": stt, "tts_source": tts, "turn_detection": "local"}))
+    cfg = _effective({"stt_source": stt, "tts_source": tts, "turn_detection": "local"})
     service = create_realtime_llm_service(cfg, audio_config=SimpleNamespace())
     assert (service._text_in, service._text_out) == (text_in, text_out)
     assert service._settings.session_properties.output_modalities == (["text"] if text_out else ["audio", "text"])
@@ -447,33 +473,3 @@ async def test_a_second_reply_waits_for_the_first():
     await service._on_server_event({"type": "response.created"})
     await service.send_client_event(events.ResponseCreateEvent())
     assert sock.sent == [] and service._held_response_create is not None
-
-
-# ── Saving with masked keys ───────────────────────────────────────────
-
-
-def test_saving_again_with_masked_keys_keeps_the_real_custom_keys():
-    """The settings page sends keys back masked; a changed voice must still save."""
-    from api.services.configuration.ai_model_configuration import (
-        check_for_masked_keys_in_ai_model_configuration_v2,
-        mask_ai_model_configuration_v2,
-        merge_ai_model_configuration_v2_secrets,
-    )
-
-    existing = _v2({"stt_source": "custom", "tts_source": "custom"})
-    shown = mask_ai_model_configuration_v2(existing)  # what the page receives
-    realtime = shown["byok"]["realtime"]
-    assert realtime["stt"]["api_key"] != STT["api_key"]
-    assert realtime["tts"]["api_key"] != TTS["api_key"]
-
-    realtime["tts"]["voice"] = "Adam"  # the change the caller made
-    incoming = OrganizationAIModelConfigurationV2.model_validate(shown)
-
-    merged = merge_ai_model_configuration_v2_secrets(incoming, existing)
-
-    check_for_masked_keys_in_ai_model_configuration_v2(merged)  # no "appears to be masked"
-    saved = merged.byok.realtime
-    assert saved.stt.api_key == STT["api_key"]
-    assert saved.tts.api_key == TTS["api_key"]
-    assert saved.tts.voice == "Adam"
-    assert saved.realtime.api_key == "inworld-real-secret"

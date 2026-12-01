@@ -10,6 +10,9 @@ import re
 from typing import Optional
 
 from pipecat.frames.frames import ErrorFrame
+from pipecat.utils.errors import extract_http_status_code
+
+from api.errors.failure import extract_http_status
 
 PROVIDER_PAUSE_STATUSES = {401, 402, 403}
 _HTTP_STATUS_RE = re.compile(
@@ -65,7 +68,13 @@ def provider_http_status(exception=None, message=""):
     A rejected key or exhausted credit described only in words (no 401/402/
     403) is reported as 401 or 402 respectively, so it pauses the campaign.
     """
-    status = _status_from_exception(exception) if exception is not None else None
+    status = None
+    if exception is not None:
+        status = (
+            extract_http_status(exception)
+            or extract_http_status_code(exception)
+            or _status_from_exception(exception)
+        )
     text = f"{message or ''} {exception or ''}"
     if status is None:
         statuses = [int(match) for match in _HTTP_STATUS_RE.findall(text)]

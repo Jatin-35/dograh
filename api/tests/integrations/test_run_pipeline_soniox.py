@@ -18,6 +18,7 @@ from fastapi import FastAPI
 from pipecat.frames.frames import InputAudioRawFrame
 from pipecat.tests.mock_transport import MockTransport
 from pipecat.transports.base_transport import TransportParams
+from pipecat.utils.run_context import set_current_org_id, set_current_run_id
 from sqlalchemy import select, update
 from websockets.protocol import State
 
@@ -163,9 +164,12 @@ async def _soniox_agent(db_session, async_session, suffix, **stt_settings):
 async def _run_call(run, user, workflow, llm, fake, script, mode=WorkflowRunMode.SMALLWEBRTC.value):
     captured_task: list = []
     built: list = []
-    real_create_stt = run_pipeline_module.create_stt_service.__wrapped__ if hasattr(
-        run_pipeline_module.create_stt_service, "__wrapped__"
-    ) else run_pipeline_module.create_stt_service
+    # The real (decorated) factory: it is what registers the campaign pause hook.
+    real_create_stt = run_pipeline_module.create_stt_service
+    # As run_pipeline_smallwebrtc does before building anything: the service
+    # factories register the campaign pause hook for this run and organization.
+    set_current_run_id(run.id)
+    set_current_org_id(workflow.organization_id)
 
     def create_stt(*args, **kwargs):
         service = real_create_stt(*args, **kwargs)

@@ -14,12 +14,17 @@ import pytest
 from pipecat.frames.frames import TranscriptionFrame
 from pipecat.tests.mock_transport import MockTransport
 from pipecat.transports.base_transport import TransportParams
+from pipecat.utils.run_context import set_current_org_id, set_current_run_id
 from pipecat.utils.time import time_now_iso8601
 from sqlalchemy import select, update
 
 from api.db.models import CampaignModel, WorkflowRunModel
 from api.enums import WorkflowRunMode
+from api.errors.failure import ErrorSource
 from api.services.campaign import circuit_breaker as cb_module
+from api.services.campaign.circuit_breaker import (
+    register_campaign_provider_error_handler,
+)
 from api.services.pipecat.audio_config import create_audio_config
 from api.services.pipecat.run_pipeline import _run_pipeline
 from api.services.pipecat.worker_runner import wait_for_pipeline_worker_started
@@ -78,6 +83,13 @@ async def _campaign_state(async_session, campaign_id):
 
 async def _run_call(run, user, workflow, llm, script):
     captured = []
+    # As run_pipeline_smallwebrtc does before building anything: the service
+    # factories register the campaign pause hook for this run and organization.
+    set_current_run_id(run.id)
+    set_current_org_id(workflow.organization_id)
+    # The LLM is injected rather than built, so register its hook the way the
+    # LLM factory does for every service it builds.
+    register_campaign_provider_error_handler(llm, provider="openai", source=ErrorSource.LLM)
     audio_config = create_audio_config(WorkflowRunMode.SMALLWEBRTC.value)
     transport = MockTransport(TransportParams(audio_in_enabled=True, audio_out_enabled=True))
     tts = MockTTSService(mock_audio_duration_ms=300, frame_delay=0)
@@ -194,13 +206,21 @@ async def test_a_rejected_key_on_a_call_without_a_campaign_touches_nothing(db_se
         await _say(task, "Mujhe ek water tank chahiye")
 
     record = AsyncMock()
-    pause = AsyncMock()
+    paused = []
+    real_pause = cb_module.db_client.pause_campaign_for_provider_error
+
+    async def pause_spy(*args, **kwargs):
+        paused.append(await real_pause(*args, **kwargs))
+        return paused[-1]
+
     with (
         patch.object(cb_module.circuit_breaker, "record_and_evaluate", record),
-        patch.object(cb_module.circuit_breaker, "pause_on_provider_error", pause),
+        patch.object(cb_module.db_client, "pause_campaign_for_provider_error", pause_spy),
     ):
         await asyncio.wait_for(
             _run_call(run, user, workflow, RejectingLLM(mock_steps=[]), script), HARD_TIMEOUT_SECONDS
         )
     record.assert_not_awaited()
-    pause.assert_not_awaited()  # the hook isn't even registered for non-campaign calls
+    # v1.49 attaches the hook to every call; with no campaign the scoped
+    # pause finds nothing to pause.
+    assert paused and all(campaign_id is None for campaign_id in paused)

@@ -39,6 +39,18 @@ from api.services.campaign.circuit_breaker import (
 # ── Reading the status ────────────────────────────────────────────────
 
 
+def _register_for_run(service, *, provider, source, workflow_run_id, organization_id):
+    """Register the pause hook as a live call does (v1.49): it reads the call's
+    run and organization from pipecat's run context when it is attached."""
+    from api.services.campaign import circuit_breaker as breaker_module
+
+    with (
+        patch.object(breaker_module, "get_current_run_id", return_value=workflow_run_id),
+        patch.object(breaker_module, "get_current_org_id", return_value=organization_id),
+    ):
+        register_campaign_provider_error_handler(service, provider=provider, source=source)
+
+
 class _WithStatusCode(Exception):  # OpenAI, Anthropic, httpx-based SDKs
     def __init__(self, status):
         super().__init__("request failed")
@@ -137,7 +149,7 @@ async def test_a_service_401_pauses_the_runs_campaign():
     with patch.object(
         module.circuit_breaker, "pause_on_provider_error", AsyncMock()
     ) as pause:
-        register_campaign_provider_error_handler(
+        _register_for_run(
             service,
             provider="sarvam",
             source="tts",
@@ -160,7 +172,7 @@ async def test_a_tools_own_http_error_never_pauses_the_campaign():
     with patch.object(
         module.circuit_breaker, "pause_on_provider_error", AsyncMock()
     ) as pause:
-        register_campaign_provider_error_handler(
+        _register_for_run(
             service,
             provider="openai",
             source="llm",
@@ -512,6 +524,8 @@ async def _dial_and_fail(exception):
         pause_on_provider_error=AsyncMock(), record_and_evaluate=AsyncMock()
     )
     db = MagicMock()
+    # v1.49's dispatch_call re-checks the campaign is still running before dialing.
+    db.get_campaign = AsyncMock(return_value=SimpleNamespace(state="running"))
     db.get_workflow = AsyncMock(return_value=SimpleNamespace(id=7))
     db.create_workflow_run = AsyncMock(return_value=run)
     db.update_workflow_run = AsyncMock()

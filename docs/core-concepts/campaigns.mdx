@@ -99,6 +99,14 @@ Each call is counted once, however many times its status is reported.
 
 A campaign paused by the circuit breaker behaves the same as a manually paused campaign: in-flight calls complete normally, and it can be resumed once the issue is resolved. Resuming starts the failure-rate window afresh.
 
+### Provider errors
+
+An HTTP 401, 402, or 403 reported by a campaign call's STT, TTS, LLM, realtime, or outbound telephony provider immediately pauses that campaign. This applies independently of the failure-rate threshold and sample size, including errors handled by an LLM fallback. The campaign log records the provider, status code, and workflow run that caused the pause.
+
+Fix the provider issue, then resume the campaign normally. Resuming clears the pause; another 401, 402, or 403 pauses it again. Other provider errors do not trigger this immediate pause; pipeline failures still contribute to the existing failure-rate breaker.
+
+Calls waiting to dial recheck the campaign state after each rate-limit wait, immediately before trying rate admission. If paused, their contacts remain queued and their reserved call capacity is released. Calls already dialed can finish. This protection does not block API-triggered calls or other campaigns using the same provider.
+
 ## Campaign lifecycle
 
 | Status | Meaning |

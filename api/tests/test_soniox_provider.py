@@ -437,9 +437,15 @@ async def test_other_errors_pass_through_untouched():
 async def test_an_out_of_credit_soniox_pauses_the_campaign():
     """The whole path: Soniox's in-stream 402 reaches the campaign hook."""
     svc = _service()
-    register_campaign_provider_error_handler(
-        svc, provider="soniox", source="stt", workflow_run_id=11, organization_id=5
-    )
+    # Registered as the STT factory does during a call (v1.49 reads the run
+    # and organization from pipecat's run context).
+    from api.services.campaign import circuit_breaker as breaker_module
+
+    with (
+        patch.object(breaker_module, "get_current_run_id", return_value=11),
+        patch.object(breaker_module, "get_current_org_id", return_value=5),
+    ):
+        register_campaign_provider_error_handler(svc, provider="soniox", source="stt")
     fake = FakeSoniox(
         [{"tokens": [], "error_code": 402, "error_message": "Organization balance exhausted."}]
     )

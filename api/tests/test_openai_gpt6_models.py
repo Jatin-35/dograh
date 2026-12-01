@@ -321,7 +321,7 @@ async def _qa_resolve(llm):
     )
     build = Mock(return_value=object())
     with (
-        patch.object(llm_config, "get_effective_ai_model_configuration_for_workflow", fake_effective),
+        patch.object(llm_config, "get_effective_ai_model_configuration_for_run", fake_effective),
         patch("api.services.pipecat.service_factory.create_llm_service_from_provider", build),
     ):
         await llm_config.create_qa_llm_service(
@@ -331,7 +331,8 @@ async def _qa_resolve(llm):
     kwargs = {
         k: v
         for k, v in build.call_args.kwargs.items()
-        if k not in ("correlation_id", "usage_context")
+        # v1.49 also passes temperature and the fallback flag on every build.
+        if k not in ("correlation_id", "usage_context", "temperature", "enable_direct_mode")
     }
     return provider, model, api_key, kwargs
 

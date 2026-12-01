@@ -97,16 +97,16 @@ class CampaignRunnerService:
                 f"Campaign must be in 'paused' state to resume, current state: {campaign.state}"
             )
 
-        # Reset the breaker and switch to running under the campaign's row
-        # lock: a provider error during the reset waits for the commit and then
-        # pauses again, so it can't be silently cleared. The orchestrator's
-        # stale-campaign checker schedules any pending work.
+        # Provider errors wait on the same row lock and observe running after
+        # commit, so an error during the reset cannot be silently cleared.
         async with db_client.campaign_resume_transition(
             campaign_id, campaign.organization_id
         ):
             async with asyncio.timeout(10):
                 if not await circuit_breaker.reset(campaign_id):
                     raise ValueError("Could not reset the circuit breaker; try again")
+
+        # The orchestrator's stale campaign checker schedules pending work.
 
         logger.info(f"Campaign {campaign_id} resumed")
 

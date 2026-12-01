@@ -17,6 +17,7 @@ import {
   type LucideIcon,
   Megaphone,
   Phone,
+  Plug,
   Settings,
   ShieldCheck,
   TrendingUp,
@@ -108,9 +109,9 @@ const NAV_SECTIONS: SidebarNavSection[] = [
         icon: Workflow,
       },
       {
-        title: "Campaigns",
-        url: "/campaigns",
-        icon: Megaphone,
+        title: "Providers",
+        url: "/provider-connections",
+        icon: Plug,
       },
       {
         title: "Webhook Sync",
@@ -143,9 +144,19 @@ const NAV_SECTIONS: SidebarNavSection[] = [
         hiddenUnlessCustomToolsShown: true,
       },
       {
+        title: "Credentials",
+        url: "/credentials",
+        icon: ShieldCheck,
+      },
+      {
         title: "Files",
         url: "/files",
         icon: Database,
+      },
+      {
+        title: "Campaigns",
+        url: "/campaigns",
+        icon: Megaphone,
       },
       {
         title: "Recordings",

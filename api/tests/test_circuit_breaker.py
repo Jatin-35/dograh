@@ -565,10 +565,10 @@ class TestCircuitBreakerRecentFailures:
 @pytest.mark.parametrize(
     "status_value", ["completed", "failed", "error", "busy", "no-answer", "canceled"]
 )
-async def test_repeated_carrier_callbacks_do_not_record_outcomes(status_value):
-    """Phone status callbacks never feed the breaker: a completed call can
-    still have failed in STT/LLM/TTS, and busy / no-answer / failed dials say
-    nothing about the agent. Pipeline finalization owns the outcome."""
+@pytest.mark.parametrize("pipeline_status", [None, "pipeline_error", "user_hangup"])
+async def test_repeated_carrier_callbacks_do_not_record_outcomes(
+    no_disposition_mapping, status_value, pipeline_status
+):
     from api.services.campaign.circuit_breaker import circuit_breaker
     from api.services.telephony import status_processor
 
@@ -576,14 +576,20 @@ async def test_repeated_carrier_callbacks_do_not_record_outcomes(status_value):
     run.id = 100
     run.campaign_id = 42
     run.queued_run_id = 9
+    run.initial_context = {}
     run.state = "completed"
     run.is_completed = True
     run.logs = {"telephony_status_callbacks": []}
-    run.gathered_context = {}
-    run.initial_context = {}
-    status = status_processor.StatusCallbackRequest(call_id="call-123", status=status_value)
+    run.gathered_context = {"call_status": pipeline_status}
+    status = status_processor.StatusCallbackRequest(
+        call_id="call-123", status=status_value
+    )
     with (
-        patch.object(status_processor.db_client, "get_workflow_run_by_id", AsyncMock(return_value=run)),
+        patch.object(
+            status_processor.db_client,
+            "get_workflow_run_by_id",
+            AsyncMock(return_value=run),
+        ),
         patch.object(status_processor.db_client, "update_workflow_run", AsyncMock()),
         patch.object(
             status_processor.campaign_call_dispatcher, "release_call_slot", AsyncMock()
@@ -594,13 +600,17 @@ async def test_repeated_carrier_callbacks_do_not_record_outcomes(status_value):
             status_processor.rate_limiter, "claim_not_connected_report", AsyncMock(return_value=True)
         ),
         patch.object(status_processor.webhook_sync_calling, "call_not_connected", AsyncMock()),
+        patch.object(
+            status_processor, "notify_campaign_call_completed", AsyncMock()
+        ) as notify,
         patch.object(circuit_breaker, "record_and_evaluate", AsyncMock()) as record,
     ):
         await status_processor._process_status_update(100, status)
         await status_processor._process_status_update(100, status)
 
     record.assert_not_awaited()
-    assert release.await_count >= 1
+    assert release.await_count == 2
+    assert notify.await_count == 2
 
 
 class TestResumeCampaignResetsCircuitBreaker:

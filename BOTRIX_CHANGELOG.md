@@ -18,6 +18,47 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-01: Merged Dograh v1.49 (Checkpoint D, part 1), not deployed
+Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod yet.
+- **New model settings (upstream):** API keys are saved once as **provider
+  connections**; model setups become **named configurations** that agents pick
+  or inherit from the organization default. New **LLM fallback** (a backup model
+  takes over if the main one fails), version names and history for published
+  agents, Gemini as the QA model, Deepgram TTS speed, model-aware temperature.
+- **⚠️ Data migration:** on deploy, every organization's and agent's saved model
+  settings are converted into connections and named configurations
+  (`b3c1d9e4f7a2`). The old settings stay on each row, so a rollback still works.
+  Test it on a copy of the prod database before deploying.
+- **All our providers carried over:** Anthropic, Inception, Gemini 3.8 Live,
+  Inworld Realtime, Boson Higgs, Murf, Vartaloop, Rumik, Vakyam, Soniox, 60db and
+  Hopper. Gemini 3.8 Live and Inworld Realtime are their own connection types, so
+  they need their own saved key (the migration creates them from existing agents).
+- **Kept from our fork:** Inworld Realtime's own transcriber and voice (realtime
+  setups keep STT/TTS only when Inworld's source is "custom", in the call, the UI
+  and the migration); Anthropic and Inception still send no temperature; field
+  labels, show-when rules and titled sections in the settings form; Vartaloop's
+  language/gender voice labels; ambient sound and noise-reduction settings; our
+  bad-key wording detection and telephony-outage counting for campaign pauses;
+  managed SIP stays off; the in-place pre-call context update.
+- **Campaign provider-error pause:** our port is replaced by upstream's final
+  version of the same change (#882), with our additions kept. The hook is now
+  attached by the service factories to every STT/TTS/LLM/realtime service a
+  call builds (fallback and per-agent models included). The campaign-running
+  check moved inside `dispatch_call`; a contact deferred before its call record
+  exists now goes back in the queue.
+- **Gemini Live compaction** (off on prod) runs once the bot's audio finishes,
+  not only at turn end, so it still happens under v1.49's playback-aware
+  node transitions and never drops a deferred transition.
+- **Branding:** new screens and docs say BotrixAI, including the managed
+  provider's title and the connections the migration and sign-up create
+  (BotrixAI, Vartaloop, 60db, Gemini 3.8 Live).
+- Tests rewritten for the new catalog: Soniox and Gemini 3.8 settings now go
+  through `/model-connections` (`test_fork_provider_settings_catalog.py`), and
+  Inworld's own STT/TTS through the new resolver. Known leftovers:
+  `test_end_node_keeps_live_open_until_last_audio_reaches_caller` (fails on clean
+  upstream too) and timing flakes in `test_answer_supervisor_late_speech`.
+- Tests: backend full suite, UI 735 passed, type check and lint clean.
+
 ## 2026-12-01: Vartaloop Expressive voices and phone audio format, not deployed
 - **Voice dropdown shows language and gender** for every Vartaloop voice, e.g.
   "Saanvi · Hinglish · Female", "Anagha · Marathi · Female",
