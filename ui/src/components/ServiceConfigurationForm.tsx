@@ -33,6 +33,8 @@ interface SchemaProperty {
     maximum?: number;
     enum?: string[];
     examples?: string[];
+    /** Dropdown label per option value, e.g. a voice's language and gender. */
+    option_labels?: Record<string, string>;
     model_options?: Record<string, string[]>;
     visible_for_models?: string[];
     hidden_for_models?: string[];
@@ -181,16 +183,13 @@ function getSchemaDropdownOptions(
     return dropdownOptions;
 }
 
-function getOptionDisplayName(field: string, value: string): string {
+function getOptionDisplayName(field: string, value: string, schema?: SchemaProperty): string {
+    const label = schema?.option_labels?.[value];
+    if (label) return label;
     if (field === "language" || field === "language_hints") {
         return LANGUAGE_DISPLAY_NAMES[value] || value;
     }
     if (field === "voice") {
-        // Vartaloop's English (US) Expressive voices: x_becca -> "Becca · Expressive".
-        if (!VOICE_DISPLAY_NAMES[value] && value.startsWith("x_")) {
-            const name = value.slice(2);
-            return `${name.charAt(0).toUpperCase() + name.slice(1)} · Expressive`;
-        }
         return VOICE_DISPLAY_NAMES[value] || value.charAt(0).toUpperCase() + value.slice(1);
     }
     return value;
@@ -1093,9 +1092,7 @@ export function ServiceConfigurationForm({
                         <SelectContent>
                             {options.map((value: string) => (
                                 <SelectItem key={value} value={value}>
-                                    {field === "voice" && value.startsWith("x_")
-                                        ? getOptionDisplayName(field, value)
-                                        : value}
+                                    {actualSchema?.option_labels?.[value] ?? value}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -1131,7 +1128,7 @@ export function ServiceConfigurationForm({
                     <SelectContent>
                         {dropdownOptions.map((value: string) => (
                             <SelectItem key={value} value={value}>
-                                {getOptionDisplayName(field, value)}
+                                {getOptionDisplayName(field, value, actualSchema)}
                             </SelectItem>
                         ))}
                     </SelectContent>

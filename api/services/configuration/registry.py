@@ -70,11 +70,15 @@ from api.services.configuration.options import (
     SONIOX_STT_MODELS,
     SPEECHMATICS_STT_LANGUAGES,
 )
-from api.services.configuration.options.vartaloop import VARTALOOP_EXPRESSIVE_VOICES
 from api.services.configuration.options.google import (
     GOOGLE_VERTEX_DEFAULT_LOCATION,
     GOOGLE_VERTEX_LOCATIONS,
     GOOGLE_VERTEX_MODELS,
+)
+from api.services.configuration.options.vartaloop import (
+    VARTALOOP_EXPRESSIVE_VOICES,
+    VARTALOOP_VOICE_LABELS,
+    VARTALOOP_VOICES,
 )
 
 # Soniox caps a session's whole context at about 10,000 characters.
@@ -1985,22 +1989,9 @@ class MurfTTSConfiguration(BaseTTSConfiguration):
 
 # Hinglish (hi-IN + en-IN), Indian English (en-IN), then US English voices, as
 # GET /v1/voices lists them.
-# As docs.vartaloop.ai/voices lists them (2026-12-01): Hinglish (hi-IN+en-IN),
-# English (IN), Marathi alpha (mr-IN+en-IN), then English (US). The 319
-# English (US) Expressive x_ voices follow in the dropdown.
-VARTALAAP_TTS_VOICES = [
-    "saanvi", "charu", "bela", "meera", "mahi", "mitali", "manasi", "madhavi", "mohini",
-    "malvika", "mansi", "mukta",
-    "sahil", "barun", "manav", "mohan", "mihir", "madhav", "mayank", "manish", "mukul",
-    "mohit", "milan", "mahesh",
-    "ananya", "aditi", "anika", "avni", "aditya", "arjun", "aarav", "ayaan",
-    "anagha", "gauri", "rutuja", "mrunal", "ketaki", "pallavi", "sayali", "tejashri",
-    "ashwini", "sharvari",
-    "sanket", "tushar", "ajinkya", "prathamesh", "omkar", "sagar", "ninad", "hrishikesh",
-    "chinmay", "swapnil",
-    "kiara", "kenna", "kate", "kyra", "kelsey", "kristen", "kaia", "kimberly", "kira",
-    "kevin", "kyle", "kieran", "kenneth", "kurt", "kai", "keith", "kelvin", "kristof",
-]
+# Hinglish, English (IN), Marathi (alpha), then English (US); see options/vartaloop.py.
+# The 319 English (US) Expressive x_ voices follow in the dropdown.
+VARTALAAP_TTS_VOICES = VARTALOOP_VOICES
 
 
 @register_tts
@@ -2018,6 +2009,8 @@ class VartalaapTTSConfiguration(BaseServiceConfiguration):
         ),
         json_schema_extra={
             "examples": VARTALAAP_TTS_VOICES + VARTALOOP_EXPRESSIVE_VOICES,
+            # Shown in the dropdown in place of the id, e.g. "Saanvi · Hinglish · Female".
+            "option_labels": VARTALOOP_VOICE_LABELS,
             "allow_custom_input": True,
             "docs_url": "https://docs.vartaloop.ai/voices/",
             "docs_label": "Vartaloop voices",

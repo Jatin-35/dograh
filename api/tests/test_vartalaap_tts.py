@@ -73,6 +73,19 @@ def test_the_form_offers_the_choices():
     assert len(props["voice"]["examples"]) == len(set(props["voice"]["examples"])) == 70 + 319
     assert props["voice"]["examples"][70:72] == ["x_becca", "x_stanley"]
     assert props["audio_format"]["enum"] == ["pcm16", "mulaw", "alaw"]
+    # Every voice in the dropdown is labelled with its language and gender.
+    labels = props["voice"]["option_labels"]
+    assert set(labels) == set(props["voice"]["examples"])
+    assert labels["saanvi"] == "Saanvi · Hinglish · Female"
+    assert labels["sahil"] == "Sahil · Hinglish · Male"
+    assert labels["aditya"] == "Aditya · English (IN) · Male"
+    assert labels["sanket"] == "Sanket · Marathi · Male"
+    assert labels["kiara"] == "Kiara · English (US) · Female"
+    assert labels["x_becca"] == "Becca · English (US) Expressive · Female"
+    assert labels["x_stanley"] == "Stanley · English (US) Expressive · Male"
+    expressive = [v for k, v in labels.items() if k.startswith("x_")]
+    assert sum(v.endswith("Female") for v in expressive) == 161
+    assert sum(v.endswith("· Male") for v in expressive) == 158
     assert props["audio_format"]["default"] == "pcm16"
     assert "No effect" not in props["speed"]["description"]
     assert props["speed"]["advanced"] is True

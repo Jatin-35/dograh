@@ -19,8 +19,13 @@ it **Live** after the deploy.
 ---
 
 ## 2026-12-01: Vartaloop Expressive voices and phone audio format, not deployed
+- **Voice dropdown shows language and gender** for every Vartaloop voice, e.g.
+  "Saanvi · Hinglish · Female", "Anagha · Marathi · Female",
+  "Becca · English (US) Expressive · Female". The saved value is still the plain id
+  (`saanvi`), so existing agents are unchanged. Done with a generic `option_labels`
+  map on the schema field that the settings form now reads; any provider can use it.
 - **319 English (US) Expressive voices** (`x_becca`, `x_stanley`, ...) added to the
-  voice list, shown as "Becca · Expressive". They read mood and sound tags such as
+  voice list. They read mood and sound tags such as
   `<warm>...</warm>` or `<laughs>` when the agent's prompt asks for them; our
   filter only strips `<function=...>` tags, so these reach Vartaloop. The tags also
   show in transcripts and are billed as characters.
