@@ -58,6 +58,17 @@ Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod y
   `test_end_node_keeps_live_open_until_last_audio_reaches_caller` (fails on clean
   upstream too) and timing flakes in `test_answer_supervisor_late_speech`.
 - Tests: backend full suite, UI 735 passed, type check and lint clean.
+- **Pre-deploy deep test (2026-12-02),** on a copy of prod data in the real image,
+  isolated from the internet: migration identical in-image; all 21 agent versions
+  build their services (phone + browser); 48 API reads OK; simulated call on all 8
+  cascaded agents (greeting, caller turn, LLM reply, hangup, extraction, conditional
+  webhooks, client webhook queued); new screens checked in a browser as a real user.
+  ⚠️ Live: Gemini 3.8 Live opened and spoke for Think Gas (en-IN) and Vectus
+  Customer Care (hi-IN) through the new code. Not yet tested: a real phone call
+  (VoiceLink) and a real campaign; those are the post-deploy test calls.
+- Fixes from that test: the Models page said "Dograh mode", and migrated
+  connections were named "Openai" / "Azure 2"; they now read BotrixAI, OpenAI,
+  Azure OpenAI, ElevenLabs and so on.
 
 ## 2026-12-01: Vartaloop Expressive voices and phone audio format, not deployed
 - **Voice dropdown shows language and gender** for every Vartaloop voice, e.g.
