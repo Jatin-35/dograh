@@ -10037,7 +10037,7 @@ export type VartalaapTtsConfiguration = {
     /**
      * Voice
      *
-     * Voice id. The voice sets the language: Hinglish, Indian English, Marathi (alpha) or US English, in that order in the list. Details at
+     * Voice id. The voice sets the language: Hinglish, Indian English, Marathi (alpha) or US English, in that order in the list. The Expressive voices at the end (US English) also read mood and sound tags such as <warm>...</warm> or <laughs> when the agent's prompt asks for them. Details at
      */
     voice?: string;
     /**
@@ -10064,6 +10064,12 @@ export type VartalaapTtsConfiguration = {
      * Lower is steadier, higher is more expressive (0 to 2).
      */
     temperature?: number;
+    /**
+     * Audio Format
+     *
+     * pcm16: 24 kHz, best quality, 12 paise per 1,000 characters. mulaw or alaw: 8 kHz phone audio, 10 paise per 1,000 characters; use them for phone calls only (mulaw for Indian and US lines), as browser calls would sound like a phone line.
+     */
+    audio_format?: 'pcm16' | 'mulaw' | 'alaw';
 };
 
 /**

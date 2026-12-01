@@ -16,6 +16,7 @@ still talking, so the new socket is normally ready before the next reply.
 from __future__ import annotations
 
 import asyncio
+import audioop  # audioop-lts on Python 3.13, as pipecat's own audio utils use
 import itertools
 import json
 from typing import Any, AsyncGenerator, Optional
@@ -45,7 +46,11 @@ except ModuleNotFoundError as e:
     raise Exception(f"Missing module: {e}") from e
 
 VARTALAAP_STREAM_URL = "wss://api.vartaloop.ai/v1/tts/stream"
-VARTALAAP_SAMPLE_RATE = 24000  # the only rate Vartalaap produces
+VARTALAAP_SAMPLE_RATE = 24000  # pcm16's rate; the voices are made at 24 kHz
+# Output formats offered: pcm16 at 24 kHz (12 paise per 1,000 characters), or
+# G.711 mulaw / alaw, which Vartaloop only serves at 8 kHz (10 paise). G.711 is
+# decoded back to 16-bit PCM here, since the pipeline carries PCM.
+VARTALAAP_FORMAT_RATES = {"pcm16": VARTALAAP_SAMPLE_RATE, "mulaw": 8000, "alaw": 8000}
 # Vartaloop has a single model and takes no model name. This one labels trace
 # spans, where Langfuse needs a model name to match a price against.
 VARTALAAP_MODEL_NAME = "vartaloop-tts"
@@ -69,6 +74,7 @@ class VartalaapTTSService(ProviderRejectionAwareWebsocket, InterruptibleTTSServi
         profile: str = "default",
         digits: str = "hi",
         temperature: Optional[float] = None,
+        audio_format: str = "pcm16",
         url: str = VARTALAAP_STREAM_URL,
         **kwargs,
     ):
@@ -81,14 +87,19 @@ class VartalaapTTSService(ProviderRejectionAwareWebsocket, InterruptibleTTSServi
             profile: Output profile, ``default`` or ``telephony``.
             digits: How numbers are read: ``hi``, ``mixed``, ``en`` or ``auto``.
             temperature: Sampling temperature, 0 to 2; Vartalaap's default when None.
+            audio_format: ``pcm16`` (24 kHz) or ``mulaw`` / ``alaw`` (8 kHz G.711).
             url: Streaming endpoint.
             **kwargs: Passed to the parent service.
         """
         if not api_key or not api_key.strip():
             raise ValueError("Vartalaap API key is required and cannot be empty")
+        if audio_format not in VARTALAAP_FORMAT_RATES:
+            raise ValueError(f"Unsupported Vartalaap audio format: {audio_format}")
+        self._audio_format = audio_format
+        self._audio_rate = VARTALAAP_FORMAT_RATES[audio_format]
         kwargs.pop("sample_rate", None)
         super().__init__(
-            sample_rate=VARTALAAP_SAMPLE_RATE,
+            sample_rate=self._audio_rate,
             push_text_frames=True,
             pause_frame_processing=True,
             push_stop_frames=True,
@@ -190,9 +201,13 @@ class VartalaapTTSService(ProviderRejectionAwareWebsocket, InterruptibleTTSServi
     async def _handle_audio(self, audio: bytes):
         context_id = self._context_for(self._speaking_request) or self.get_active_audio_context_id()
         await self.stop_ttfb_metrics()
+        if self._audio_format == "mulaw":
+            audio = audioop.ulaw2lin(audio, 2)
+        elif self._audio_format == "alaw":
+            audio = audioop.alaw2lin(audio, 2)
         await self.append_to_audio_context(
             context_id,
-            TTSAudioRawFrame(audio, VARTALAAP_SAMPLE_RATE, 1, context_id=context_id),
+            TTSAudioRawFrame(audio, self._audio_rate, 1, context_id=context_id),
         )
 
     @staticmethod
@@ -280,7 +295,8 @@ class VartalaapTTSService(ProviderRejectionAwareWebsocket, InterruptibleTTSServi
         return {
             "text": text,
             "voice": self._settings.voice,
-            "format": "pcm16",
+            "format": self._audio_format,
+            **({"sample_rate": self._audio_rate} if self._audio_format != "pcm16" else {}),
             "request_id": request_id,
             **self._options,
         }

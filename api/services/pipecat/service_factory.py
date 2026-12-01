@@ -1257,8 +1257,8 @@ def create_tts_service(
             silence_time_s=1.0,
         )
     elif user_config.tts.provider == ServiceProviders.VARTALAAP.value:
-        # Vartalaap always returns 24 kHz; the output transport resamples it
-        # to the call's rate.
+        # Vartalaap returns 24 kHz pcm16, or 8 kHz for mulaw/alaw; the output
+        # transport resamples either to the call's rate.
         return VartalaapTTSService(
             api_key=user_config.tts.api_key,
             voice=getattr(user_config.tts, "voice", None) or "saanvi",
@@ -1266,6 +1266,7 @@ def create_tts_service(
             profile=getattr(user_config.tts, "profile", None) or "default",
             digits=getattr(user_config.tts, "digits", None) or "hi",
             temperature=getattr(user_config.tts, "temperature", None),
+            audio_format=getattr(user_config.tts, "audio_format", None) or "pcm16",
             text_filters=[xml_function_tag_filter],
             skip_aggregator_types=["recording_router", "recording"],
             silence_time_s=1.0,

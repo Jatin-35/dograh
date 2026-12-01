@@ -18,6 +18,19 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-01: Vartaloop Expressive voices and phone audio format, not deployed
+- **319 English (US) Expressive voices** (`x_becca`, `x_stanley`, ...) added to the
+  voice list, shown as "Becca · Expressive". They read mood and sound tags such as
+  `<warm>...</warm>` or `<laughs>` when the agent's prompt asks for them; our
+  filter only strips `<function=...>` tags, so these reach Vartaloop. The tags also
+  show in transcripts and are billed as characters.
+- **New "Audio format" setting:** `pcm16` (24 kHz, 12 paise per 1,000, the default and
+  what every saved agent keeps), or `mulaw` / `alaw` (8 kHz phone audio, 10 paise),
+  decoded back to PCM in the connector (audioop-lts, already pinned). For phone
+  calls only.
+- API and UI deploy (the UI change is only the expressive voice labels), no migrations.
+  ⚠️ μ-law/A-law and the expressive voices not yet tried on a real call.
+
 ## 2026-12-01: Vartaloop settings brought up to date, not deployed
 - **Speed works again.** Vartaloop honours `speed` since 18 Nov (and since 30 Nov
   over a voice's built-in pace); the setting no longer says "No effect".

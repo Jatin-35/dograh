@@ -186,6 +186,11 @@ function getOptionDisplayName(field: string, value: string): string {
         return LANGUAGE_DISPLAY_NAMES[value] || value;
     }
     if (field === "voice") {
+        // Vartaloop's English (US) Expressive voices: x_becca -> "Becca · Expressive".
+        if (!VOICE_DISPLAY_NAMES[value] && value.startsWith("x_")) {
+            const name = value.slice(2);
+            return `${name.charAt(0).toUpperCase() + name.slice(1)} · Expressive`;
+        }
         return VOICE_DISPLAY_NAMES[value] || value.charAt(0).toUpperCase() + value.slice(1);
     }
     return value;
@@ -1088,7 +1093,9 @@ export function ServiceConfigurationForm({
                         <SelectContent>
                             {options.map((value: string) => (
                                 <SelectItem key={value} value={value}>
-                                    {value}
+                                    {field === "voice" && value.startsWith("x_")
+                                        ? getOptionDisplayName(field, value)
+                                        : value}
                                 </SelectItem>
                             ))}
                         </SelectContent>

@@ -70,6 +70,7 @@ from api.services.configuration.options import (
     SONIOX_STT_MODELS,
     SPEECHMATICS_STT_LANGUAGES,
 )
+from api.services.configuration.options.vartaloop import VARTALOOP_EXPRESSIVE_VOICES
 from api.services.configuration.options.google import (
     GOOGLE_VERTEX_DEFAULT_LOCATION,
     GOOGLE_VERTEX_LOCATIONS,
@@ -1986,7 +1987,7 @@ class MurfTTSConfiguration(BaseTTSConfiguration):
 # GET /v1/voices lists them.
 # As docs.vartaloop.ai/voices lists them (2026-12-01): Hinglish (hi-IN+en-IN),
 # English (IN), Marathi alpha (mr-IN+en-IN), then English (US). The 319
-# English (US) Expressive x_ voices are left out; they can be typed in.
+# English (US) Expressive x_ voices follow in the dropdown.
 VARTALAAP_TTS_VOICES = [
     "saanvi", "charu", "bela", "meera", "mahi", "mitali", "manasi", "madhavi", "mohini",
     "malvika", "mansi", "mukta",
@@ -2010,10 +2011,13 @@ class VartalaapTTSConfiguration(BaseServiceConfiguration):
         default="saanvi",
         description=(
             "Voice id. The voice sets the language: Hinglish, Indian English, "
-            "Marathi (alpha) or US English, in that order in the list. Details at"
+            "Marathi (alpha) or US English, in that order in the list. The "
+            "Expressive voices at the end (US English) also read mood and sound "
+            "tags such as <warm>...</warm> or <laughs> when the agent's prompt "
+            "asks for them. Details at"
         ),
         json_schema_extra={
-            "examples": VARTALAAP_TTS_VOICES,
+            "examples": VARTALAAP_TTS_VOICES + VARTALOOP_EXPRESSIVE_VOICES,
             "allow_custom_input": True,
             "docs_url": "https://docs.vartaloop.ai/voices/",
             "docs_label": "Vartaloop voices",
@@ -2050,6 +2054,16 @@ class VartalaapTTSConfiguration(BaseServiceConfiguration):
         ge=0.0,
         le=2.0,
         description="Lower is steadier, higher is more expressive (0 to 2).",
+    )
+    audio_format: Literal["pcm16", "mulaw", "alaw"] = Field(
+        default="pcm16",
+        description=(
+            "pcm16: 24 kHz, best quality, 12 paise per 1,000 characters. mulaw "
+            "or alaw: 8 kHz phone audio, 10 paise per 1,000 characters; use them "
+            "for phone calls only (mulaw for Indian and US lines), as browser "
+            "calls would sound like a phone line."
+        ),
+        json_schema_extra={"label": "Audio format"},
     )
 
     @computed_field

@@ -1,6 +1,7 @@
 """Vartalaap text-to-speech: settings, factory, key check and the WebSocket protocol."""
 
 import asyncio
+import audioop
 import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -68,7 +69,11 @@ def test_the_form_offers_the_choices():
     assert {"ananya", "aditya"} <= set(props["voice"]["examples"])
     # Added 2026-12: Hinglish charu, bela, barun and the 20 Marathi voices.
     assert {"charu", "bela", "barun", "anagha", "sanket", "swapnil"} <= set(props["voice"]["examples"])
-    assert len(props["voice"]["examples"]) == len(set(props["voice"]["examples"])) == 70
+    # 70 regular voices, then the 319 English (US) Expressive ones.
+    assert len(props["voice"]["examples"]) == len(set(props["voice"]["examples"])) == 70 + 319
+    assert props["voice"]["examples"][70:72] == ["x_becca", "x_stanley"]
+    assert props["audio_format"]["enum"] == ["pcm16", "mulaw", "alaw"]
+    assert props["audio_format"]["default"] == "pcm16"
     assert "No effect" not in props["speed"]["description"]
     assert props["speed"]["advanced"] is True
 
@@ -97,6 +102,25 @@ def test_factory_builds_the_service_at_vartalaaps_rate(call_rate):
     assert service._init_sample_rate == VARTALAAP_SAMPLE_RATE
     assert service._settings.voice == "sahil"
     assert service._options == {"speed": 0.95, "profile": "telephony", "digits": "mixed", "temperature": 0.4}
+
+
+@pytest.mark.parametrize("audio_format,rate", [("pcm16", 24000), ("mulaw", 8000), ("alaw", 8000)])
+def test_factory_uses_the_chosen_audio_format(audio_format, rate):
+    audio = SimpleNamespace(transport_out_sample_rate=8000, transport_in_sample_rate=8000)
+    service = create_tts_service(_user_config(audio_format=audio_format), audio)
+    assert service._audio_format == audio_format
+    assert service._init_sample_rate == rate
+
+
+def test_saved_agents_without_a_format_keep_pcm16():
+    # A saved agent has no audio_format key; loading it keeps today's pcm16.
+    cfg = VartalaapTTSConfiguration.model_validate({"provider": "vartalaap", "api_key": "k"})
+    assert cfg.audio_format == "pcm16"
+
+
+def test_an_unknown_format_is_refused():
+    with pytest.raises(ValueError, match="Unsupported Vartalaap audio format"):
+        VartalaapTTSService(api_key="vk", audio_format="opus")
 
 
 def test_factory_fills_in_missing_values():
@@ -171,6 +195,33 @@ def test_each_sentence_is_one_message():
         "profile": "telephony",
         "digits": "hi",
     }
+
+
+@pytest.mark.parametrize("audio_format", ["mulaw", "alaw"])
+def test_phone_formats_ask_for_8_khz(audio_format):
+    service = VartalaapTTSService(api_key="vk", audio_format=audio_format)
+    message = service._build_message("Namaste ji", "ctx:1")
+    assert message["format"] == audio_format and message["sample_rate"] == 8000
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("audio_format,encode", [("mulaw", audioop.lin2ulaw), ("alaw", audioop.lin2alaw)])
+async def test_phone_audio_is_decoded_to_pcm(audio_format, encode):
+    service = VartalaapTTSService(api_key="vk", audio_format=audio_format)
+    service.stop_ttfb_metrics = AsyncMock()
+    queue = _queue(service, "reply-1")
+    service._requests["reply-1:1"] = ("reply-1", {}, 0)
+    await service._handle_event({"type": "start", "request_id": "reply-1:1"})
+
+    pcm = b"".join(int(v).to_bytes(2, "little", signed=True) for v in range(-8000, 8000, 50))
+    await service._handle_audio(encode(pcm, 2))
+
+    (frame,) = [f for f in _drain(queue) if isinstance(f, TTSAudioRawFrame)]
+    assert frame.sample_rate == 8000 and len(frame.audio) == len(pcm)
+    # G.711 is lossy; decoded samples stay within a few percent of the original.
+    decoded = [int.from_bytes(frame.audio[i : i + 2], "little", signed=True) for i in range(0, len(pcm), 2)]
+    original = [int.from_bytes(pcm[i : i + 2], "little", signed=True) for i in range(0, len(pcm), 2)]
+    assert all(abs(d - o) <= max(64, abs(o) // 16) for d, o in zip(decoded, original))
 
 
 @pytest.mark.asyncio
