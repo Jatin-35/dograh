@@ -56,6 +56,15 @@ no migration, so an old "Transfer To Agent" tool failed v1.50's validation).
   the engine's realtime greeting check still read the old field; Sarvam LLM got
   upstream's spoken-tool-call guard; two call-report log lines lost their
   traceback (`exc_info=` under loguru).
+- **3-second nudge after the greeting kept as upstream (user's choice, 2026-12-03):**
+  a caller silent for 3 s after the greeting is asked "are you still there?", and
+  after another 3 s of silence the bot says goodbye and hangs up (~6-8 s total);
+  once the caller has spoken, the agent's own idle timeout applies again.
+- **Rollback without losing calls (tested):** while v1.50 still runs, `alembic
+  downgrade` to `e5d1a7c3b902`, `d6a83e2b19f0`, `c82d4f6a9b10`, `b3c1d9e4f7a2` (in that
+  order), then switch the images back. Tools come back byte-for-byte; agents keep
+  the harmless new greeting key and v1.49 reads its own field. Restoring the backup
+  stays the last resort.
 - ⚠️ pipecat now treats Sarvam `bulbul:v4-flash` as supporting pitch/loudness
   (from Sarvam's docs; we had found otherwise): check one real Sarvam voice call.
 - Tests: backend 8,386 passed (known flakes: loop_lag, OpenAI Live end-node,
