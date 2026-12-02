@@ -9,8 +9,8 @@ conflict-free.
 - **Live**: deployed to the prod server. **Not deployed**: committed, not yet on prod.
 - ⚠️ marks what has not been checked on a real call or against the real provider.
 
-**Where prod is now:** everything up to `ad90fce6` (24 Nov 2026) is live, on
-Dograh v1.48.0 with pipecat 1.12. The Vectus lookup service (`vectus-api`) is a separate container
+**Where prod is now:** everything up to `bb0dc1d9` (2 Dec 2026) is live, on
+Dograh v1.49.0 (pipecat 93f62ca9). The Vectus lookup service (`vectus-api`) is a separate container
 with its own deploys.
 
 **Adding an entry:** add a line under today's date with every commit, and mark
@@ -18,8 +18,10 @@ it **Live** after the deploy.
 
 ---
 
-## 2026-12-01: Merged Dograh v1.49 (Checkpoint D, part 1), not deployed
-Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod yet.
+## 2026-12-01: Merged Dograh v1.49 (Checkpoint D, part 1), Live (deployed 2026-12-02)
+Deployed 2026-12-02 (api + ui) at `bb0dc1d9`, pipecat 93f62ca9; health reports 1.49.0.
+The 4 migrations ran on prod with no errors: 15 provider connections and 13 named
+model configurations were created. Pre-deploy backup: `~/backups/pre-v1.49-20261202-1228.dump`.
 - **New model settings (upstream):** API keys are saved once as **provider
   connections**; model setups become **named configurations** that agents pick
   or inherit from the organization default. New **LLM fallback** (a backup model
@@ -28,7 +30,7 @@ Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod y
 - **⚠️ Data migration:** on deploy, every organization's and agent's saved model
   settings are converted into connections and named configurations
   (`b3c1d9e4f7a2`). The old settings stay on each row, so a rollback still works.
-  Test it on a copy of the prod database before deploying.
+  Tested on a copy of the prod database first; identical results.
 - **All our providers carried over:** Anthropic, Inception, Gemini 3.8 Live,
   Inworld Realtime, Boson Higgs, Murf, Vartaloop, Rumik, Vakyam, Soniox, 60db and
   Hopper. Gemini 3.8 Live and Inworld Realtime are their own connection types, so
@@ -64,13 +66,18 @@ Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod y
   cascaded agents (greeting, caller turn, LLM reply, hangup, extraction, conditional
   webhooks, client webhook queued); new screens checked in a browser as a real user.
   ⚠️ Live: Gemini 3.8 Live opened and spoke for Think Gas (en-IN) and Vectus
-  Customer Care (hi-IN) through the new code. Not yet tested: a real phone call
-  (VoiceLink) and a real campaign; those are the post-deploy test calls.
+  Customer Care (hi-IN) through the new code.
+- **Post-deploy test calls (2026-12-02), all passed:** VoiceLink inbound + outbound,
+  Vectus Customer Care (Hindi, tank details), Real Spaces (outbound + inbound), Think Gas
+  on Gemini 3.8 Live (language switch, step-by-step questions, ~1.5 s replies); the Models
+  and Providers pages load. ⚠️ A real campaign has not been run on v1.49 yet.
+- ⚠️ Known cosmetic issue: in Real Spaces call 1360 one bot line carries an earlier
+  timestamp in the saved transcript than when it played; the call itself was fine.
 - Fixes from that test: the Models page said "Dograh mode", and migrated
   connections were named "Openai" / "Azure 2"; they now read BotrixAI, OpenAI,
   Azure OpenAI, ElevenLabs and so on.
 
-## 2026-12-01: Vartaloop Expressive voices and phone audio format, not deployed
+## 2026-12-01: Vartaloop Expressive voices and phone audio format, Live (with v1.49, 2026-12-02)
 - **Voice dropdown shows language and gender** for every Vartaloop voice, e.g.
   "Saanvi · Hinglish · Female", "Anagha · Marathi · Female",
   "Becca · English (US) Expressive · Female". The saved value is still the plain id
@@ -88,7 +95,7 @@ Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod y
 - API and UI deploy (the UI change is only the expressive voice labels), no migrations.
   ⚠️ μ-law/A-law and the expressive voices not yet tried on a real call.
 
-## 2026-12-01: Vartaloop settings brought up to date, not deployed
+## 2026-12-01: Vartaloop settings brought up to date, Live (with v1.49, 2026-12-02)
 - **Speed works again.** Vartaloop honours `speed` since 18 Nov (and since 30 Nov
   over a voice's built-in pace); the setting no longer says "No effect".
 - **Voice list** now matches docs.vartaloop.ai/voices: Hinglish `charu`, `bela`,
@@ -99,7 +106,7 @@ Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod y
   optional: only the generated types changed). ⚠️ Marathi voices and `auto` not yet
   tried on a real call.
 
-## 2026-11-24: Upstream PR dograh-hq/dograh#1006 review fix, not deployed
+## 2026-11-24: Upstream PR dograh-hq/dograh#1006 review fix (`a66573a6`), Live (with v1.49, 2026-12-02)
 - The AI reviewer on our upstream PR #1006 found that a non-finite usage value
   (`inf`) would crash the export or write invalid JSON, dropping a whole batch of
   trace steps. Usage enrichment now ignores such values and can never break the
@@ -123,7 +130,7 @@ Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod y
   only applies to traces that arrive after it is created. ⚠️ STT `seconds` cost not
   yet checked on a trace.
 
-## 2026-11-21: Campaign Stop button fix, not deployed
+## 2026-11-21: Campaign Stop button fix (`2250f227`), Live (with v1.49, 2026-12-02)
 - **Stop campaign returned "Internal Server Error".** The campaign *was* stopped
   (state set to cancelled first); only the reply failed. Upstream v1.48 made
   `_build_campaign_response` async and our own Stop route still called it without
@@ -181,7 +188,7 @@ Branch `upgrade/dograh-v1.49`, pipecat 4 commits newer (93f62ca9). Not on prod y
 - ⚠️ Not tested on real calls: everything above. Test calls must include a
   campaign, a greeting barge-in agent, a Flux/Soniox agent and an MCP client.
 
-## 2026-11-20: Merged Dograh v1.47 (Checkpoint C, part 1), not deployed
+## 2026-11-20: Merged Dograh v1.47 (Checkpoint C, part 1), Live (deployed with v1.48)
 - `768471ff` Merged upstream **v1.47** (pipecat 1.7 → ~1.10) on branch `upgrade/dograh-v1.48`.
 - **New from upstream:**
   - **Transfer a call to another agent** (new "saved agent" transfer tool).
