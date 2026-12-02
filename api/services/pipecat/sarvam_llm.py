@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from loguru import logger
 
+from api.services.pipecat.openai_spoken_tool_calls import OpenAISpokenToolCallMixin
 from pipecat.services.sarvam.llm import SarvamLLMService
 
 SARVAM_DEFAULT_BASE_URL = "https://api.sarvam.ai/v1"
@@ -47,8 +48,12 @@ def resolve_sarvam_model(model: str | None) -> str:
     return model
 
 
-class DograhSarvamLLMService(SarvamLLMService):
-    """``SarvamLLMService`` that also accepts ``sarvam-105b-conversations``."""
+class DograhSarvamLLMService(OpenAISpokenToolCallMixin, SarvamLLMService):
+    """``SarvamLLMService`` that also accepts ``sarvam-105b-conversations``.
+
+    Carries v1.50's spoken-tool-call guard (as upstream's own Sarvam wrapper
+    does), so a tool call the model writes out as text is run, not spoken.
+    """
 
     _SUPPORTED_MODELS = SarvamLLMService._SUPPORTED_MODELS | {
         SARVAM_CONVERSATIONS_MODEL

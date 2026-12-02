@@ -32,10 +32,8 @@ Smart Turn only (pipecat 1.6/1.7):
 
 from __future__ import annotations
 
-import time
 
-from pipecat.audio.turn.base_turn_analyzer import EndOfTurnState
-from pipecat.frames.frames import Frame, InterimTranscriptionFrame, VADUserStoppedSpeakingFrame
+from pipecat.frames.frames import Frame, InterimTranscriptionFrame
 from pipecat.turns.types import ProcessFrameResult
 from pipecat.turns.user_stop import (
     SpeechTimeoutUserTurnStopStrategy,
@@ -86,22 +84,6 @@ class DograhTurnAnalyzerUserTurnStopStrategy(TurnAnalyzerUserTurnStopStrategy):
             self._transcript_finalized = False
         return await super().process_frame(frame)
 
-    async def _handle_vad_user_stopped_speaking(self, frame: VADUserStoppedSpeakingFrame):
-        self._vad_user_speaking = False
-        self._stop_secs = frame.stop_secs
-        self._vad_stopped_time = frame.timestamp
-        # The STT budget runs from when the caller actually stopped speaking,
-        # which VAD reports stop_secs later; fix the deadline before inference.
-        stt_deadline = frame.timestamp - frame.stop_secs + self._stt_timeout
-
-        state, prediction = await self._turn_analyzer.analyze_end_of_turn()
-        await self._handle_prediction_result(prediction)
-        self._turn_complete = state == EndOfTurnState.COMPLETE
-
-        timeout = max(0.0, stt_deadline - time.time())
-        self._timeout_task = self.task_manager.create_task(
-            self._timeout_handler(timeout), f"{self}::_timeout_handler"
-        )
-        # A finalized transcript may already have arrived while the analyzer
-        # was running; its verdict is only known now, so check right away.
-        await self._maybe_trigger_user_turn_stopped()
+    # pipecat 1.15 anchors the STT budget to when the caller stopped and
+    # re-checks right after the analyzer, the two fixes our override of
+    # _handle_vad_user_stopped_speaking carried, so the override is gone.

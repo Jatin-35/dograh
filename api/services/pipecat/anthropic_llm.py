@@ -84,8 +84,9 @@ class DograhAnthropicLLMService(AnthropicLLMService):
                 self._settings.thinking = self.ThinkingConfig(**thinking)
                 logger.debug(f"{self}: thinking {thinking['type']} for {model}")
 
-    def _get_llm_invocation_params(self, context: LLMContext):
-        params = super()._get_llm_invocation_params(context)
+    async def _get_llm_invocation_params(self, context: LLMContext):
+        # Async since pipecat 1.15.
+        params = await super()._get_llm_invocation_params(context)
         self._ensure_last_message_is_user(params["messages"])
         return params
 
@@ -101,8 +102,8 @@ class DograhAnthropicLLMService(AnthropicLLMService):
         adapter = self.get_llm_adapter()
         original = adapter.get_llm_invocation_params
 
-        def patched(*args, **inner):
-            params = original(*args, **inner)
+        async def patched(*args, **inner):
+            params = await original(*args, **inner)
             self._ensure_last_message_is_user(params["messages"])
             return params
 

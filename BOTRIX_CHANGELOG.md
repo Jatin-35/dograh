@@ -18,6 +18,63 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-02: Merged Dograh v1.50 (Checkpoint D, part 2), not deployed
+Branch `upgrade/dograh-v1.50`; pipecat 1.12 → 1.15 (d03e2292). API + UI deploy;
+four migrations: `c82d4f6a9b10` (tool messages), `d6a83e2b19f0` (index),
+`e5d1a7c3b902` (ours, greeting setting carry-over), `f7c2e9a1d4b8` (ours,
+agent-transfer `play_greeting` → `greeting_mode`: upstream changed the field with
+no migration, so an old "Transfer To Agent" tool failed v1.50's validation).
+- **New greeting engine (upstream), "option A" (user's choice):** each agent keeps
+  its greeting-interrupt setting, carried from our `allow_interrupt_greeting` into
+  upstream's `allow_greeting_interrupt` by `e5d1a7c3b902` (new agents: off, as
+  before). Normal agents with a protected greeting no longer drop what the caller
+  says during it: it is answered right after. Interruption needs 2+ words on
+  normal agents (`greeting_interrupt_min_words`); Gemini/realtime agents use the
+  provider's own speech detection. The old field stays accepted but hidden.
+- **Upstream features:** tool messages (a line when a tool starts, "still
+  checking" variants when slow; old per-tool messages converted by
+  `c82d4f6a9b10`), early caller speech kept during call opening, faster opening,
+  3-second nudge after a silent greeting, spoken tool calls / model control text
+  caught before TTS, agent-transfer greeting mode + introduction, transcriber
+  settings follow an agent handover, post-call steps retried individually,
+  Deepgram Flux voices, wider Sarvam v4 voice list, WhatsApp inbound calling.
+- **Kept / adapted for BotrixAI:** Sarvam defaults (bulbul:v4-flash,
+  simran_enhi_customer, our list first); Soniox keeps its language list across
+  a handover (upstream's delta would wipe it); post-call job also retries the
+  wallet charge and Webhook Sync follow-up (PBX write-back still last); our
+  voices keep the `<function=...>` tag filter; handler-tool sync and the
+  in-product assistant write the new tool-message format; pins kept
+  (google-genai 2.24.0, Langfuse 3.9.3); aiohttp 3.14.4, sentencex 1.0.32,
+  speechmatics-agent-stt 0.3.0, h2 added.
+- **Bugs the merge would have shipped, fixed (each has a test in
+  `test_v150_botrix_merge.py` or its own file):** Gemini 3.8 tool results used
+  pipecat's old signature (every 3.8 tool call would fail); Inworld Realtime
+  context and readiness hooks (every turn would fail / calls hung up at
+  connect); Smart Turn override called a renamed pipecat method (Real Spaces);
+  Anthropic and Inworld called a now-async pipecat method; Soniox `push_error`
+  dropped pipecat's new `category` (out-of-credit stopped pausing campaigns);
+  the engine's realtime greeting check still read the old field; Sarvam LLM got
+  upstream's spoken-tool-call guard; two call-report log lines lost their
+  traceback (`exc_info=` under loguru).
+- ⚠️ pipecat now treats Sarvam `bulbul:v4-flash` as supporting pitch/loudness
+  (from Sarvam's docs; we had found otherwise): check one real Sarvam voice call.
+- Tests: backend 8,386 passed (known flakes: loop_lag, OpenAI Live end-node,
+  MiniMax cache, tool-message variants: all also flaky on clean upstream);
+  UI 785 passed; tsc/eslint clean; upstream's own v1.50 tests run against this
+  code: every failure is a deliberate BotrixAI difference.
+- **End-to-end (2026-12-03):** real v1.49 image seeded with every old tool-message
+  and greeting style, upgraded by the real v1.50 image: 36/36 conversions correct;
+  15/15 call checks (greeting ON cut, OFF played then answered, converted tool
+  message spoken, end call, all post-call steps). Logged-in browser on the built UI
+  image: 13 screens OK, one greeting switch. **Prod copy (dump of 2 Dec 18:13):**
+  all 38 tools and 236 agent versions converted correctly (58 on / 16 off / 162
+  unset → off; 17 old HTTP messages were all blank; no audio messages); 40/40 agent
+  service builds; all 8 cascaded agents greet, hear and reply; every agent's
+  post-call job completes (extraction on Vectus Prod and Testing, WhatsApp rules
+  evaluated). ⚠️ Live Gemini 3.8 (Think Gas, Vectus CC): connects and speaks in
+  ~3 s, no errors, but text-only test turns never reached a tool; confirm the tool
+  path with a real Vectus tank question after deploy.
+
 ## 2026-12-01: Merged Dograh v1.49 (Checkpoint D, part 1), Live (deployed 2026-12-02)
 Deployed 2026-12-02 (api + ui) at `bb0dc1d9`, pipecat 93f62ca9; health reports 1.49.0.
 The 4 migrations ran on prod with no errors: 15 provider connections and 13 named

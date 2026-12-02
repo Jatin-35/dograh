@@ -1,5 +1,6 @@
 """Tests for the direct Anthropic (Claude) LLM provider."""
 
+import asyncio
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -126,7 +127,7 @@ def test_newer_claude_gets_a_trailing_user_turn():
     svc = DograhAnthropicLLMService(
         api_key="k", settings=DograhAnthropicLLMService.Settings(model="claude-haiku-5-5")
     )
-    messages = svc._get_llm_invocation_params(_context_ending_with_assistant())["messages"]
+    messages = asyncio.run(svc._get_llm_invocation_params(_context_ending_with_assistant()))["messages"]
     assert messages[-1]["role"] == "user"
     assert messages[-1]["content"][0]["text"] == "."
 
@@ -135,7 +136,7 @@ def test_legacy_claude_keeps_the_assistant_last():
     svc = DograhAnthropicLLMService(
         api_key="k", settings=DograhAnthropicLLMService.Settings(model="claude-haiku-4-5")
     )
-    messages = svc._get_llm_invocation_params(_context_ending_with_assistant())["messages"]
+    messages = asyncio.run(svc._get_llm_invocation_params(_context_ending_with_assistant()))["messages"]
     assert messages[-1]["role"] == "assistant"
 
 
@@ -144,7 +145,7 @@ def test_a_context_ending_with_the_user_is_unchanged():
         api_key="k", settings=DograhAnthropicLLMService.Settings(model="claude-haiku-5-5")
     )
     ctx = LLMContext(messages=[{"role": "user", "content": "Hello"}])
-    messages = svc._get_llm_invocation_params(ctx)["messages"]
+    messages = asyncio.run(svc._get_llm_invocation_params(ctx))["messages"]
     assert len(messages) == 1 and messages[0]["role"] == "user"
 
 
@@ -168,8 +169,10 @@ async def test_run_inference_sends_the_fix_and_thinking_off():
     assert sent["messages"][-1]["role"] == "user"
     assert sent["thinking"] == {"type": "disabled"}
     # The adapter is restored afterwards.
-    messages = svc.get_llm_adapter().get_llm_invocation_params(
-        _context_ending_with_assistant(), enable_prompt_caching=False, system_instruction=None
+    messages = (
+        await svc.get_llm_adapter().get_llm_invocation_params(
+            _context_ending_with_assistant(), enable_prompt_caching=False, system_instruction=None
+        )
     )["messages"]
     assert messages[-1]["role"] == "assistant"
 

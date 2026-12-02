@@ -62,7 +62,6 @@ async def safe_build_and_store_call_report(workflow_run_id: int) -> None:
     try:
         await build_and_store_call_report(workflow_run_id)
     except Exception as exc:
-        logger.error(
-            f"Failed to build call report for run {workflow_run_id}: {exc}",
-            exc_info=True,
+        logger.opt(exception=True).error(
+            f"Failed to build call report for run {workflow_run_id}: {exc}"
         )

@@ -55,7 +55,7 @@ class _InterruptRecorder(_Recorder):
 
 async def _setup(db_session, async_session, suffix, *, interrupt_greeting, allow_interrupt):
     definition = _definition(allow_interrupt)
-    definition["nodes"][0]["data"]["allow_interrupt_greeting"] = interrupt_greeting
+    definition["nodes"][0]["data"]["allow_greeting_interrupt"] = interrupt_greeting
     return await create_workflow_run_rows(
         db_session,
         async_session,

@@ -18,7 +18,8 @@ What differs on 3.8:
   ``NON_BLOCKING`` (with the ``WHEN_IDLE`` scheduling hint on their results).
 - **No nudge after a tool result.** Older 3.x needed a blank realtime-input
   nudge to continue after a tool response; 3.8 continues on its own, and the
-  extra input can read as a new user turn.
+  extra input can read as a new user turn. pipecat 1.15 no longer sends it,
+  so this needs no override any more.
 
 Only plain ``gemini-3.8-live`` is supported here. The extended-thinking
 variant runs every tool NON_BLOCKING and reports ``interaction_status``, which
@@ -29,7 +30,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from google.genai.types import FunctionResponse
 from loguru import logger
 
 from api.services.pipecat.realtime.gemini_live import DograhGeminiLiveLLMService
@@ -83,33 +83,6 @@ class DograhGemini38LiveLLMService(DograhGeminiLiveLLMService):
             logger.debug(f"{self}: declared behavior on {tagged} Gemini 3.8 tool(s)")
         return await super()._connection_task_handler(config)
 
-    async def _tool_result(
-        self, tool_call_id: str, tool_name: str, tool_result_message: dict[str, Any]
-    ) -> bool:
-        """Send a tool result, without the older-3.x continuation nudge.
-
-        Same as pipecat's ``_tool_result`` at the pinned version, minus the
-        trailing ``send_realtime_input(text=" ")``, matching pipecat v1.12.
-        """
-        if self._disconnecting or not self._session:
-            logger.debug(
-                f"{self}: queueing tool result for tool_call_id={tool_call_id} until session is ready"
-            )
-            self._pending_tool_results[tool_call_id] = (tool_name, tool_result_message)
-            return False
-
-        if self._function_is_async(tool_name):
-            response_payload = {**tool_result_message, "scheduling": "WHEN_IDLE"}
-        else:
-            response_payload = tool_result_message
-
-        response = FunctionResponse(name=tool_name, id=tool_call_id, response=response_payload)
-        try:
-            await self._session.send_tool_response(function_responses=response)
-        except Exception as e:
-            self._pending_tool_results[tool_call_id] = (tool_name, tool_result_message)
-            await self._handle_send_error(e)
-            return False
-
-        self._pending_tool_results.pop(tool_call_id, None)
-        return True
+    # pipecat 1.15's own _tool_result sends no continuation nudge and carries
+    # is_final/spoken (results queued during a reconnect keep both), so the
+    # nudge-less override this class used to carry is gone.

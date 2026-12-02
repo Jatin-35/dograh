@@ -1,5 +1,7 @@
 """Gemini Live: does the caller's audio reach Google during the greeting?
 
+Updated for v1.50 (start node switch ``allow_greeting_interrupt``).
+
 Our Gemini services replace caller audio with silence while the user
 aggregator reports the caller as muted (UserMuteStartedFrame), so Google's
 input clock keeps running but it hears nothing. Wires the real user aggregator, the
@@ -30,10 +32,10 @@ from api.services.configuration.registry import ServiceProviders
 from api.services.pipecat.realtime.gemini_live_38 import DograhGemini38LiveLLMService
 from api.services.pipecat.run_pipeline import (
     _create_realtime_user_turn_config,
-    build_user_mute_strategies,
+    _create_user_mute_strategies,
 )
 from api.services.workflow.pipecat_engine import PipecatEngine
-from api.tests.test_greeting_interruption import _workflow
+from api.tests.test_greeting_interruption import _graph
 
 
 class _Gemini38(DograhGemini38LiveLLMService):
@@ -57,8 +59,8 @@ def _audio(n, phase_byte):
     ]
 
 
-async def _audio_sent_to_gemini(allow_interrupt_greeting: bool) -> dict:
-    graph = _workflow(allow_interrupt_greeting=allow_interrupt_greeting)
+async def _audio_sent_to_gemini(allow_greeting_interrupt: bool) -> dict:
+    graph = _graph(allow_greeting_interrupt=allow_greeting_interrupt, allow_interrupt=False)
     engine = PipecatEngine(workflow=graph, call_context_vars={}, workflow_run_id=1)
     engine.active_agent.current_node = graph.nodes[graph.start_node_id]
 
@@ -69,10 +71,7 @@ async def _audio_sent_to_gemini(allow_interrupt_greeting: bool) -> dict:
         LLMContext(),
         user_params=LLMUserAggregatorParams(
             user_turn_strategies=turn_strategies,
-            user_mute_strategies=build_user_mute_strategies(
-                engine.should_mute_user,
-                allow_interrupt_greeting=allow_interrupt_greeting,
-            ),
+            user_mute_strategies=_create_user_mute_strategies(engine, None),
             vad_analyzer=vad,
         ),
     ).user()
@@ -116,9 +115,13 @@ async def _audio_sent_to_gemini(allow_interrupt_greeting: bool) -> dict:
 
 
 @pytest.mark.asyncio
-async def test_switch_off_gemini_hears_nothing_until_the_greeting_ends():
+async def test_switch_off_gemini_hears_nothing_while_the_greeting_plays():
+    # v1.50 dropped the mute from the moment the call connects (the opening
+    # gate holds early audio until the session is ready instead), so only the
+    # greeting itself is protected: Gemini would cut it short if it heard the
+    # caller, and cannot hold audio for later.
     sent = await _audio_sent_to_gemini(False)
-    assert sent["before_greeting"] == 0
+    assert sent["before_greeting"] == 3
     assert sent["during_greeting"] == 0
     assert sent["after_greeting"] == 4
 

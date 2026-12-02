@@ -1,6 +1,6 @@
 """Both new per-agent settings, saved through the real API and read by calls.
 
-1. Save the start-node switch (allow_interrupt_greeting) and the workflow
+1. Save the start-node switch (allow_greeting_interrupt) and the workflow
    setting (noise_reduction) with PUT /workflow/{id}, read them back.
 2. Bad noise_reduction values are rejected (422), nothing is stored.
 3. A draft test call sees the new settings; a published call keeps the old
@@ -51,7 +51,7 @@ async def _call(user, method, path, **kwargs) -> httpx.Response:
 
 def _start_flag(definition_json) -> bool:
     graph = WorkflowGraph(ReactFlowDTO.model_validate(definition_json))
-    return graph.nodes[graph.start_node_id].allow_interrupt_greeting
+    return graph.nodes[graph.start_node_id].allow_greeting_interrupt
 
 
 async def _run(db_session, workflow, user, *, use_draft):

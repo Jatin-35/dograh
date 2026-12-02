@@ -195,7 +195,7 @@ def extract_analysis(annotations: Optional[dict]) -> AnalysisSection:
             try:
                 node = _analyse_node(node_id, node_result)
             except Exception:  # one malformed node must not lose the others
-                logger.warning(f"Could not analyse QA node {node_id}", exc_info=True)
+                logger.opt(exception=True).warning(f"Could not analyse QA node {node_id}")
                 continue
             if node:
                 nodes.append(node)

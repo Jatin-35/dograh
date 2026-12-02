@@ -17,4 +17,5 @@ from api.services.telephony.providers import (  # noqa: F401  -- import for side
     vobiz,
     voicelink,
     vonage,
+    whatsapp,
 )

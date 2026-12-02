@@ -184,9 +184,22 @@ def _service():
 
 
 def _queue(service, context_id):
+    return _capture_audio_context(service, context_id)
+
+
+def _capture_audio_context(service, context_id):
+    """Collect what the service appends to one audio context (pipecat 1.15
+    hides its context store behind an AudioContextManager)."""
     queue = asyncio.Queue()
-    service._audio_contexts[context_id] = queue
+
+    async def append(cid, frame=None):
+        if cid == context_id:
+            queue.put_nowait(frame)
+
+    service.append_to_audio_context = append
+    service.audio_context_available = lambda cid: cid == context_id
     return queue
+
 
 
 def _drain(queue):

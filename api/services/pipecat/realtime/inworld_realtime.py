@@ -633,7 +633,8 @@ class DograhInworldRealtimeLLMService(InworldRealtimeLLMService):
         if frame.run_llm and appended_any:
             await self._send_manual_response_create()
 
-    async def _handle_context(self, context: LLMContext):
+    async def _handle_context(self, context: LLMContext, direction=None):
+        # pipecat 1.15's base passes the frame direction; it isn't needed here.
         if self._text_in:
             await self._handle_text_turn(context)
             return
@@ -683,7 +684,8 @@ class DograhInworldRealtimeLLMService(InworldRealtimeLLMService):
         if not self._llm_needs_conversation_setup:
             return
         adapter = self.get_llm_adapter()
-        params = adapter.get_llm_invocation_params(
+        # Async since pipecat 1.15.
+        params = await adapter.get_llm_invocation_params(
             self._context, system_instruction=self._settings.system_instruction
         )
         for item in params["messages"]:
@@ -780,7 +782,9 @@ class DograhInworldRealtimeLLMService(InworldRealtimeLLMService):
             )
         )
 
-    async def _run_pending_node_transition_function_calls(self):
+    async def _run_pending_node_transition_function_calls(self, frame=None):
+        # pipecat 1.15 may pass the BotStoppedSpeakingFrame; ours runs the
+        # deferred calls the same way either way.
         if not self._deferred_node_transition_function_calls:
             return
         function_calls = self._deferred_node_transition_function_calls

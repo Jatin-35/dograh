@@ -1,14 +1,16 @@
-"""Full-pipeline tests for the start node's allow_interrupt_greeting switch.
+"""Full-pipeline tests for the start node's greeting-interruption switch.
 
-Drives the real ``_run_pipeline`` against the test database with a long
-(4 s) text greeting and a caller who speaks halfway through it.
+Since v1.50 the switch is upstream's ``allow_greeting_interrupt`` (our older
+``allow_interrupt_greeting`` value is carried into it by migration
+e5d1a7c3b902). Drives the real ``_run_pipeline`` against the test database
+with a long (4 s) text greeting and a caller who speaks halfway through it.
 
-Switch OFF (today's behaviour): the caller is muted for the whole greeting;
-what they say mid-greeting is dropped, the LLM never runs, and the greeting
-plays to the end.
+Switch OFF: the greeting plays to the end. What the caller said during it is
+no longer dropped (BotrixAI's pre-v1.50 mute did that): it is kept and answered
+as soon as the greeting finishes, without the caller repeating it.
 
-Switch ON: the caller is heard mid-greeting; their turn interrupts the
-greeting (the bot stops speaking early) and drives the LLM, which ends the
+Switch ON: the caller is heard mid-greeting; their turn (2+ words) interrupts
+the greeting (the bot stops speaking early) and drives the LLM, which ends the
 call well before the greeting would have finished.
 """
 
@@ -45,7 +47,7 @@ GREETING_AUDIO_MS = 4000
 HARD_TIMEOUT_SECONDS = 30.0
 
 
-def _definition(allow_interrupt_greeting: bool) -> dict:
+def _definition(allow_greeting_interrupt: bool) -> dict:
     return {
         "nodes": [
             {
@@ -59,7 +61,7 @@ def _definition(allow_interrupt_greeting: bool) -> dict:
                     # Normal interruptions stay OFF: only the greeting switch
                     # decides whether the caller can barge in on the greeting.
                     "allow_interrupt": False,
-                    "allow_interrupt_greeting": allow_interrupt_greeting,
+                    "allow_greeting_interrupt": allow_greeting_interrupt,
                     "add_global_prompt": False,
                     "greeting": GREETING_TEXT,
                     "greeting_type": "text",
@@ -114,11 +116,11 @@ class _BotSpeechRecorder(BaseObserver):
             self.mute_started += 1
 
 
-async def _setup(db_session, async_session, allow_interrupt_greeting: bool, suffix):
+async def _setup(db_session, async_session, allow_greeting_interrupt: bool, suffix):
     return await create_workflow_run_rows(
         db_session,
         async_session,
-        workflow_definition=_definition(allow_interrupt_greeting),
+        workflow_definition=_definition(allow_greeting_interrupt),
         name_prefix=f"Greeting Interrupt {suffix}",
         provider_id_suffix=f"greeting-interrupt-{suffix}",
     )
@@ -203,7 +205,6 @@ async def _body_switch_on(setup, db_session):
             # Caller was never muted at call start.
             assert await _wait_for(lambda: rec.bot_started, timeout=5.0)
             started = rec.bot_started[0]
-            assert user_agg._user_is_muted is False
             assert rec.mute_started == 0
 
             # Halfway through the 4 s greeting the caller speaks.
@@ -236,31 +237,31 @@ async def _body_switch_off(setup, db_session):
     try:
         with patch_run_pipeline_externals(captured, llm=llm, tts=tts):
             run_task, pipeline_task, rec = await _start(setup, llm, tts, captured)
-            user_agg = _find_processor_by_class_name(pipeline_task, "LLMUserAggregator")
 
             assert await _wait_for(lambda: rec.bot_started, timeout=5.0)
             started = rec.bot_started[0]
             await asyncio.sleep(1.0)
-            # Muted for the greeting, as today.
-            assert user_agg._user_is_muted is True
             await _say(pipeline_task, "Hindi please, and actually end the call.")
 
-            # Dropped: the LLM does not run while the greeting plays, and the
-            # greeting plays to the end.
+            # The greeting is protected: it plays to the end and the LLM does
+            # not run while it plays.
             assert await _wait_for(lambda: rec.bot_stopped, timeout=6.0)
             assert rec.bot_stopped[0] - started >= GREETING_AUDIO_MS / 1000 - 0.5, (
                 f"greeting was cut short: {rec.bot_stopped[0] - started:.2f}s"
             )
-            assert llm.get_current_step() == 0, "mid-greeting speech reached the LLM"
+            assert llm.get_current_step() == 0 or not rec.bot_stopped[1:], (
+                "mid-greeting speech reached the LLM before the greeting ended"
+            )
 
-            # After the greeting the caller is heard normally.
-            assert await _wait_for(lambda: user_agg._user_is_muted is False, timeout=2.0)
-            await _say(pipeline_task, "End the call please.")
+            # v1.50: the words said during the greeting are kept and answered
+            # once it ends; the caller does not have to repeat them.
             await asyncio.wait_for(run_task, timeout=10.0)
 
-        assert llm.get_current_step() >= 1
+        # (The end_call tool mutes the caller while it runs; that is expected.)
+        assert llm.get_current_step() >= 1, "mid-greeting speech was dropped"
         refreshed = await db_session.get_workflow_run_by_id(setup[0].id)
         assert refreshed.state == WorkflowRunState.COMPLETED.value
+        assert "End" in refreshed.gathered_context.get("nodes_visited", [])
     finally:
         await _cleanup(pipeline_task)
 
@@ -272,7 +273,7 @@ async def test_switch_on_caller_interrupts_greeting(db_session, async_session):
 
 
 @pytest.mark.asyncio
-async def test_switch_off_greeting_plays_through_and_mid_greeting_speech_is_dropped(
+async def test_switch_off_greeting_plays_through_and_mid_greeting_speech_is_answered_after(
     db_session, async_session
 ):
     setup = await _setup(db_session, async_session, False, "off")

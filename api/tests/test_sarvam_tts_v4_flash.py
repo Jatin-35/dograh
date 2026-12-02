@@ -7,6 +7,7 @@ SarvamTTSService and check the config message Sarvam would receive.
 """
 
 import json
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -18,8 +19,8 @@ from api.services.configuration.options.sarvam import (
     SARVAM_V4_FLASH_VOICES,
 )
 from api.services.configuration.registry import (
-    ServiceProviders,
     SarvamTTSConfiguration,
+    ServiceProviders,
 )
 from api.services.pipecat.audio_config import AudioConfig
 from api.services.pipecat.sarvam_tts import resolve_model_and_voice
@@ -78,7 +79,10 @@ def test_v4_voice_ids_have_the_persona_shape():
     assert len(set(SARVAM_V4_FLASH_VOICES)) == len(SARVAM_V4_FLASH_VOICES)
     for v in SARVAM_V4_FLASH_VOICES:
         name, lang, *_ = v.split("_")
-        assert v == v.lower() and lang in {"en", "hi", "enhi"}, v
+        assert v == v.lower() and re.fullmatch(r"[a-z]{2,4}", lang), v
+    # Since v1.50 the list also carries upstream's wider catalogue (Punjabi,
+    # Tamil, ...), after our curated Hinglish/Hindi/English voices, which lead.
+    assert SARVAM_V4_FLASH_VOICES[0] == "simran_enhi_customer"
 
 
 # ── Model and voice resolution ────────────────────────────────────────
@@ -107,8 +111,11 @@ def test_resolve_model_and_voice(model, voice, want):
 
 
 def test_pipecat_knows_v4_flash():
+    # pipecat 1.15 ships its own v4-flash config (dograh-hq/pipecat#76, from
+    # Sarvam's docs: pitch and loudness supported, temperature pinned by
+    # Sarvam). Ours only fills in when pipecat lacks one (setdefault).
     cfg = TTS_MODEL_CONFIGS["bulbul:v4-flash"]
-    assert not (cfg.supports_pitch or cfg.supports_loudness or cfg.supports_temperature)
+    assert not cfg.supports_temperature
     assert cfg.pace_range == (0.5, 2.0)
 
 

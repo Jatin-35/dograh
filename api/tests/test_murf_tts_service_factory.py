@@ -157,12 +157,25 @@ def _drain_queue(queue: asyncio.Queue) -> list:
     return items
 
 
+def _capture_audio_context(service, context_id):
+    """Collect what the service appends to one audio context (pipecat 1.15
+    hides its context store behind an AudioContextManager)."""
+    queue = asyncio.Queue()
+
+    async def append(cid, frame=None):
+        if cid == context_id:
+            queue.put_nowait(frame)
+
+    service.append_to_audio_context = append
+    service.audio_context_available = lambda cid: cid == context_id
+    return queue
+
+
 @pytest.mark.asyncio
 async def test_murf_provider_error_closes_audio_context():
     service = MurfTTSService(api_key="test-key")
     context_id = "ctx-1"
-    queue = asyncio.Queue()
-    service._audio_contexts[context_id] = queue
+    queue = _capture_audio_context(service, context_id)
     service.push_error = AsyncMock()
     service.stop_all_metrics = AsyncMock()
     service.push_frame = AsyncMock()

@@ -50,7 +50,15 @@ class DograhSonioxSTTService(SonioxSTTService):
         super().__init__(**kwargs)
         self._rejected_status: int | None = None
 
-    async def push_error(self, error_msg: str, exception: Exception | None = None, fatal: bool = False):
+    async def push_error(
+        self,
+        error_msg: str,
+        exception: Exception | None = None,
+        fatal: bool = False,
+        **kwargs,
+    ):
+        # pipecat 1.15 passes category= (and may pass force_treat_as_permanent=);
+        # forward everything so the error still reaches the call.
         if exception is None:
             match = _IN_STREAM_ERROR_RE.match(error_msg or "")
             if match:
@@ -58,7 +66,7 @@ class DograhSonioxSTTService(SonioxSTTService):
                 exception = SonioxRejectedError(status, error_msg)
                 if status in PROVIDER_PAUSE_STATUSES:
                     self._rejected_status = status
-        await super().push_error(error_msg, exception, fatal)
+        await super().push_error(error_msg, exception, fatal, **kwargs)
 
     async def _connect_websocket(self):
         """Connect with the key in the Authorization header, as upstream pipecat does.

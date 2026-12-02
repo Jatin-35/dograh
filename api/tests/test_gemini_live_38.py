@@ -134,7 +134,8 @@ async def test_a_result_during_reconnect_is_queued():
     service = _service(_Test38, "gemini-3.8-live")
     service._session = None
     assert await service._tool_result("id-3", "vectus_area_manager_lookup", {"a": 1}) is False
-    assert service._pending_tool_results["id-3"] == ("vectus_area_manager_lookup", {"a": 1})
+    # pipecat 1.15 queues (name, result, is_final, spoken).
+    assert service._pending_tool_results["id-3"] == ("vectus_area_manager_lookup", {"a": 1}, True, True)
 
 
 # ─── the 3.1 path is untouched ─────────────────────────────────────────────

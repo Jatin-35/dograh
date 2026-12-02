@@ -10,6 +10,7 @@
    signal that tells the new session to use its context.
 """
 
+import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -52,7 +53,9 @@ NODE_CHANGE_CONTEXT = [
 
 
 def _messages(adapter, messages):
-    return adapter.get_llm_invocation_params(LLMContext(messages=messages))["messages"]
+    # get_llm_invocation_params is async since pipecat 1.15.
+    params = asyncio.run(adapter.get_llm_invocation_params(LLMContext(messages=messages)))
+    return params["messages"]
 
 
 def _parts(messages):
@@ -254,10 +257,10 @@ class TestNodeChangeReseedEndToEnd:
             ]
         )
         context = LLMContext(messages=NODE_CHANGE_CONTEXT, tools=tools)
-        live = DograhGeminiLiveJSONSchemaAdapter().get_llm_invocation_params(
+        live = await DograhGeminiLiveJSONSchemaAdapter().get_llm_invocation_params(
             context, system_instruction="Be Aastha."
         )
-        base = DograhGeminiJSONSchemaAdapter().get_llm_invocation_params(
+        base = await DograhGeminiJSONSchemaAdapter().get_llm_invocation_params(
             context, system_instruction="Be Aastha."
         )
         assert live["tools"] == base["tools"]

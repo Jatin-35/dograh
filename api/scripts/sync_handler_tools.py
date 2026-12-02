@@ -66,10 +66,13 @@ def _definition(spec: dict[str, Any], credential_uuid: str | None) -> dict[str, 
     }
     if credential_uuid:
         config["credential_uuid"] = credential_uuid
+    definition: dict[str, Any] = {"schema_version": 1, "category": "http_api", "config": config}
     if spec.get("custom_message"):
-        config["customMessage"] = spec["custom_message"]
-        config["customMessageType"] = "text"
-    return {"schema_version": 1, "category": "http_api", "config": config}
+        # v1.50 moved tool announcements into a shared, top-level messages list.
+        definition["messages"] = [
+            {"event": "start", "type": "text", "text": spec["custom_message"]}
+        ]
+    return definition
 
 
 async def main(organization_id: int, credential_uuid: str | None, apply: bool) -> None:

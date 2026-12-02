@@ -76,11 +76,34 @@ _PRESET_TOOL_PARAMETER_SCHEMA = {
     "required": ["name", "type", "value_template"],
 }
 
+_TOOL_MESSAGES_SCHEMA = {
+    "type": "array",
+    "description": (
+        "What the agent says while the tool runs. Each item is "
+        '{"event": "start", "type": "text", "text": "..."}; HTTP tools may also add '
+        '{"event": "delayed", "after_ms": 4000, "type": "text", "text": "..."} for slow '
+        "calls. End-call and transfer tools take at most one start message. Omit or "
+        "send [] for silence."
+    ),
+    "items": {
+        "type": "object",
+        "properties": {
+            "event": {"type": "string", "enum": ["start", "delayed"]},
+            "type": {"type": "string", "enum": ["text", "audio"]},
+            "text": {"type": "string"},
+            "recording_id": {"type": "integer"},
+            "after_ms": {"type": "integer"},
+        },
+        "required": ["event", "type"],
+    },
+}
+
 _HTTP_API_TOOL_DEFINITION_SCHEMA = {
     "type": "object",
     "description": "An HTTP API tool.",
     "properties": {
         "type": {"const": "http_api"},
+        "messages": _TOOL_MESSAGES_SCHEMA,
         "config": {
             "type": "object",
             "properties": {
@@ -119,12 +142,10 @@ _END_CALL_TOOL_DEFINITION_SCHEMA = {
     "description": "A tool that ends the call.",
     "properties": {
         "type": {"const": "end_call"},
+        "messages": _TOOL_MESSAGES_SCHEMA,
         "config": {
             "type": "object",
             "properties": {
-                "messageType": {"type": "string", "enum": ["none", "custom", "audio"]},
-                "customMessage": {"type": ["string", "null"]},
-                "audioRecordingId": {"type": ["string", "null"]},
                 "endCallReason": {"type": "boolean", "description": "If true, the model must supply a reason."},
                 "endCallReasonDescription": {"type": ["string", "null"]},
             },
@@ -138,6 +159,7 @@ _TRANSFER_CALL_TOOL_DEFINITION_SCHEMA = {
     "description": "A tool that transfers the call to a phone number or SIP endpoint.",
     "properties": {
         "type": {"const": "transfer_call"},
+        "messages": _TOOL_MESSAGES_SCHEMA,
         "config": {
             "type": "object",
             "properties": {
@@ -146,8 +168,6 @@ _TRANSFER_CALL_TOOL_DEFINITION_SCHEMA = {
                     "type": "string",
                     "description": "Phone number, SIP endpoint, or '{{initial_context.*}}' template. Required when destination_source is 'static'.",
                 },
-                "messageType": {"type": "string", "enum": ["none", "custom", "audio"]},
-                "customMessage": {"type": ["string", "null"]},
                 "timeout": {"type": "integer", "description": "Seconds to wait for answer (5-120)."},
                 "parameters": {"type": "array", "items": _TOOL_PARAMETER_SCHEMA},
             },
