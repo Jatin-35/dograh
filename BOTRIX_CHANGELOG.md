@@ -9,8 +9,8 @@ conflict-free.
 - **Live**: deployed to the prod server. **Not deployed**: committed, not yet on prod.
 - ⚠️ marks what has not been checked on a real call or against the real provider.
 
-**Where prod is now:** everything up to `bb0dc1d9` (2 Dec 2026) is live, on
-Dograh v1.49.0 (pipecat 93f62ca9). The Vectus lookup service (`vectus-api`) is a separate container
+**Where prod is now:** everything up to `472bc5f8` (2 Dec 2026) is live, on
+Dograh v1.50.0 (pipecat d03e2292). The Vectus lookup service (`vectus-api`) is a separate container
 with its own deploys.
 
 **Adding an entry:** add a line under today's date with every commit, and mark
@@ -18,7 +18,18 @@ it **Live** after the deploy.
 
 ---
 
-## 2026-12-02: Merged Dograh v1.50 (Checkpoint D, part 2), not deployed
+## 2026-12-02: Merged Dograh v1.50 (Checkpoint D, part 2), Live (deployed 2026-12-02)
+Deployed 2026-12-02 ~21:22 (api + ui) at `472bc5f8`; health 1.50.0; the 4 migrations ran
+with no errors. Live data checked: 38/38 tools in the new message format (no old fields
+left), greeting settings 58 on / 16 off / 162 unset→off, "Transfer To Agent" →
+`start_greeting`. Backup `~/backups/pre-v1.50-deploy-20261202-2111.dump`; rollback
+images `:rollback-v149`.
+- **Post-deploy test calls, passed:** Vectus Customer Care (1367): Gemini 3.8 moved to
+  Main Agenda and called `vectus_tank_lookup` (HTTP 200) and spoke the result correctly,
+  so the 3.8 tool path is confirmed live. Real Spaces outbound (1365): greeting, then the
+  new 3-second nudge ("Hello, ji? Aap line pe hain?"), then normal conversation; Real
+  Spaces inbound (1366). VoiceLink in and out. No errors in the logs since the deploy.
+  ⚠️ Not yet called on v1.50: Think Gas, an agent with a Sarvam voice.
 Branch `upgrade/dograh-v1.50`; pipecat 1.12 → 1.15 (d03e2292). API + UI deploy;
 four migrations: `c82d4f6a9b10` (tool messages), `d6a83e2b19f0` (index),
 `e5d1a7c3b902` (ours, greeting setting carry-over), `f7c2e9a1d4b8` (ours,
