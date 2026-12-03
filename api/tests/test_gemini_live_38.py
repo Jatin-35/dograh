@@ -169,7 +169,8 @@ async def test_gemini_31_keeps_its_behaviour():
 def test_gemini_38_is_its_own_realtime_provider():
     config = GeminiLive38LLMConfiguration(api_key="k")
     assert config.provider == ServiceProviders.GEMINI_LIVE_38
-    assert config.model == "gemini-3.8-live"
+    # The separate provider now defaults to Gemini 4 Live (3.8 still selectable).
+    assert config.model == "gemini-4-live"
     assert ServiceProviders.GEMINI_LIVE_38.value in REALTIME_PROVIDERS
 
 

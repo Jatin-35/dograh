@@ -2139,9 +2139,21 @@ def create_realtime_llm_service(user_config, audio_config: "AudioConfig"):
             )
         if language:
             settings_kwargs["language"] = language
-        return DograhGeminiLiveLLMService(
+        from api.services.pipecat.realtime.gemini_live_38 import (
+            DograhGemini38LiveLLMService,
+            uses_38_semantics,
+        )
+
+        # 3.8 and newer (this provider's default is 3.8) default tools to NON_BLOCKING
+        # and answer before the result lands; their service declares BLOCKING.
+        service_cls = (
+            DograhGemini38LiveLLMService
+            if uses_38_semantics(model)
+            else DograhGeminiLiveLLMService
+        )
+        return service_cls(
             api_key=api_key,
-            settings=DograhGeminiLiveLLMService.Settings(**settings_kwargs),
+            settings=service_cls.Settings(**settings_kwargs),
         )
     elif provider == ServiceProviders.GEMINI_LIVE_38.value:
         from api.services.pipecat.realtime.gemini_live import (

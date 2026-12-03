@@ -23,11 +23,17 @@ GOOGLE_VERTEX_MODELS = (
     "gemini-3.5-flash-lite",
 )
 
-GOOGLE_REALTIME_MODELS = ("gemini-3.1-flash-live-preview",)
-# Gemini 3.8 Live has its own provider (see GeminiLive38LLMConfiguration):
-# its tool semantics differ from 3.1's. Plain 3.8 only; the extended-thinking
-# variant needs pipecat v1.12.
-GEMINI_LIVE_38_MODELS = ("gemini-3.8-live",)
+# Google Realtime defaults to Gemini 3.8 Live, as upstream does (#833). 3.8+
+# models run on the 3.8 service class (BLOCKING tools, see service_factory);
+# 3.1 keeps the original path.
+GOOGLE_REALTIME_MODELS = (
+    "gemini-3.8-live",
+    "gemini-3.1-flash-live-preview",
+)
+# The separate provider (internal id gemini_live_38, shown as "Gemini 4 Live")
+# defaults to Gemini 4 Live; 3.8 stays selectable. Plain models only (fast
+# mode): the thinking variants run every tool NON_BLOCKING.
+GEMINI_LIVE_38_MODELS = ("gemini-4-live", "gemini-3.8-live")
 GOOGLE_REALTIME_VOICES = ("Puck", "Charon", "Kore", "Fenrir", "Aoede")
 GOOGLE_REALTIME_LANGUAGES = (
     "ar",

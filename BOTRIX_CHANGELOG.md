@@ -18,6 +18,27 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-03: Gemini 4 Live provider; Google Realtime defaults to 3.8, Not deployed
+- **Separate provider is now "Gemini 4 Live"** (internal id `gemini_live_38` unchanged, so
+  saved agents keep working). Default model `gemini-4-live`; `gemini-3.8-live` still
+  selectable. Fast mode only (no `thinking_level`), which Google documents as keeping
+  3.8's turn lifecycle and blocking tool calls.
+- **Fix: `gemini-4-live` sat silent.** pipecat treats only major version 3 as "Gemini 3",
+  so 4.x fell back to 2.5 behaviour (no realtime nudge after the greeting, padded seed,
+  compaction off). The 3.8 service now counts 3.x and newer as 3.x.
+- **Fix: several parts in one Gemini message.** 4 Live can send several audio parts per
+  message; pipecat played only the first. Each part is now handled.
+- **Google Realtime defaults to Gemini 3.8 Live** (as upstream #833), 3.1 still selectable.
+  Any 3.8+ model there now runs on the 3.8 service, so its tools are declared blocking
+  (before, 3.8 typed into Google Realtime answered without waiting for tool results).
+- Tests: 21 new (`test_gemini_4_live.py`); the Gemini flow tests re-run as `gemini-4-live`
+  pass (greeting, tools, reconnect, refused resume, compaction, audio format); full
+  suite 8,415 passed, 3 known-flaky failures (loop lag, OpenAI Live end node, MiniMax).
+- ⚠️ No real Gemini 4 Live call yet (Hindi/Hinglish quality, tool calls, latency).
+- Checked on prod 2026-12-03: every saved Gemini setting names its model (3.8 provider:
+  1 agent version + org default on 3.8; Google Realtime: 3 on 3.1), so no existing agent
+  changes model.
+
 ## 2026-12-02: Merged Dograh v1.50 (Checkpoint D, part 2), Live (deployed 2026-12-02)
 Deployed 2026-12-02 ~21:22 (api + ui) at `472bc5f8`; health 1.50.0; the 4 migrations ran
 with no errors. Live data checked: 38/38 tools in the new message format (no old fields

@@ -481,11 +481,11 @@ INCEPTION_PROVIDER = Provider(
 )
 GEMINI_LIVE_38_PROVIDER = Provider(
     "gemini_live_38",
-    "Gemini 3.8 Live",
+    "Gemini 4 Live",
     description=(
-        "Gemini 3.8 Live on Google AI Studio, with 3.8's tool behaviour: tools "
-        "are declared blocking so the agent waits for their results. Uses a "
-        "Google AI Studio API key."
+        "Gemini 4 Live (or 3.8 Live) on Google AI Studio. Tools are declared "
+        "blocking so the agent waits for their results. Uses a Google AI "
+        "Studio API key."
     ),
 )
 BOSON_REALTIME_PROVIDER = Provider(
@@ -1276,7 +1276,7 @@ class GoogleRealtimeLLMConfiguration(BaseLLMConfiguration):
         ServiceProviders.GOOGLE_REALTIME
     )
     model: str = Field(
-        default="gemini-3.1-flash-live-preview",
+        default="gemini-3.8-live",
         description="Gemini Live model on Google AI Studio (not Vertex).",
         json_schema_extra={
             "examples": GOOGLE_REALTIME_MODELS,
@@ -1305,8 +1305,8 @@ class GoogleRealtimeLLMConfiguration(BaseLLMConfiguration):
 class GeminiLive38LLMConfiguration(BaseLLMConfiguration):
     provider: Literal[ServiceProviders.GEMINI_LIVE_38] = ServiceProviders.GEMINI_LIVE_38
     model: str = Field(
-        default="gemini-3.8-live",
-        description="Gemini 3.8 Live model on Google AI Studio (not Vertex).",
+        default="gemini-4-live",
+        description="Gemini 4 Live or 3.8 Live model on Google AI Studio (not Vertex).",
         json_schema_extra={
             "examples": GEMINI_LIVE_38_MODELS,
             "allow_custom_input": True,
