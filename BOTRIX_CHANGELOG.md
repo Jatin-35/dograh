@@ -9,7 +9,7 @@ conflict-free.
 - **Live**: deployed to the prod server. **Not deployed**: committed, not yet on prod.
 - ⚠️ marks what has not been checked on a real call or against the real provider.
 
-**Where prod is now:** everything up to `472bc5f8` (2 Dec 2026) is live, on
+**Where prod is now:** everything up to `4296dc17` (8 Dec 2026) is live, on
 Dograh v1.50.0 (pipecat d03e2292). The Vectus lookup service (`vectus-api`) is a separate container
 with its own deploys.
 
@@ -18,7 +18,7 @@ it **Live** after the deploy.
 
 ---
 
-## 2026-12-08: Murf voice defaults to Indian English, Not deployed
+## 2026-12-08: Murf voice defaults to Indian English (`4296dc17`), Live
 - **Murf voice locale now defaults to `en-IN`** (was `en-US`), both for new voice settings
   and for agents with no locale saved. It only shapes how English-letter text is spoken:
   Indian-script text (Hindi in Devanagari, Punjabi, Tamil, …) is read in its own language
@@ -26,7 +26,7 @@ it **Live** after the deploy.
 - An agent that already saved `en-US` keeps it; change it in the voice settings.
 - Tests: `test_murf_tts_service_factory.py` defaults updated.
 
-## 2026-12-08: Murf speech-to-text (Finch-Indic), Not deployed
+## 2026-12-08: Murf speech-to-text (Finch-Indic) (`0c9f42b9`), Live
 - **Murf is now a transcriber** as well as a voice, on the same Murf API key. Model
   `finch_indic_1.0` (India-hosted), about $0.12/hour of audio.
 - **Turns stay ours:** the session runs with `commit_mode=manual`, so Murf never ends a
