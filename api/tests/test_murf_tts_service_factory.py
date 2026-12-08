@@ -27,7 +27,7 @@ def test_murf_tts_configuration_defaults():
 
     assert config.provider == ServiceProviders.MURF
     assert config.voice == "Will"
-    assert config.locale == "en-US"
+    assert config.locale == "en-IN"
     assert config.model == "falcon-2"
     assert config.base_url == MURF_DEFAULT_BASE_URL
     assert MURF_TTS_MODELS == ["falcon-2"]
@@ -124,7 +124,7 @@ def test_create_murf_tts_service_defaults_locale_and_host():
     assert kwargs["url"] == "wss://global.api.murf.ai/v1/speech/stream-input"
     assert kwargs["params"].voice_id == "Will"
     assert kwargs["params"].model == "falcon-2"
-    assert kwargs["params"].multi_native_locale == "en-US"
+    assert kwargs["params"].multi_native_locale == "en-IN"
 
 
 def test_murf_is_registered_for_key_validation():

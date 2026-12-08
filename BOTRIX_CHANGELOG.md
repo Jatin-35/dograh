@@ -18,6 +18,14 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-08: Murf voice defaults to Indian English, Not deployed
+- **Murf voice locale now defaults to `en-IN`** (was `en-US`), both for new voice settings
+  and for agents with no locale saved. It only shapes how English-letter text is spoken:
+  Indian-script text (Hindi in Devanagari, Punjabi, Tamil, …) is read in its own language
+  by script, which a 7-language Think Gas test call confirmed with no locale set.
+- An agent that already saved `en-US` keeps it; change it in the voice settings.
+- Tests: `test_murf_tts_service_factory.py` defaults updated.
+
 ## 2026-12-08: Murf speech-to-text (Finch-Indic), Not deployed
 - **Murf is now a transcriber** as well as a voice, on the same Murf API key. Model
   `finch_indic_1.0` (India-hosted), about $0.12/hour of audio.

@@ -1433,7 +1433,7 @@ def create_tts_service(
     elif user_config.tts.provider == ServiceProviders.MURF.value:
         voice = getattr(user_config.tts, "voice", None) or "Will"
         model = getattr(user_config.tts, "model", None) or "falcon-2"
-        locale = getattr(user_config.tts, "locale", None) or "en-US"
+        locale = getattr(user_config.tts, "locale", None) or "en-IN"
         base_url = getattr(user_config.tts, "base_url", None)
         _validate_runtime_service_url(base_url or MURF_DEFAULT_BASE_URL, "base_url")
         sample_rate = audio_config.transport_out_sample_rate

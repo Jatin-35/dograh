@@ -2147,7 +2147,7 @@ class MurfTTSConfiguration(BaseTTSConfiguration):
         },
     )
     locale: str = Field(
-        default="en-US",
+        default="en-IN",
         description=(
             "Must be a locale your chosen voice supports, see the "
         ),
