@@ -52,6 +52,7 @@ from api.services.pipecat.gemini_json_schema_adapter import (
 from api.services.pipecat.anthropic_llm import DograhAnthropicLLMService
 from api.services.pipecat.murf_tts import MurfTTSService
 from api.services.pipecat.vartalaap_tts import VartalaapTTSService
+from api.services.pipecat.murf_stt import MurfSTTService
 from api.services.pipecat.sixtydb_stt import SixtyDBSTTService
 from api.services.pipecat.soniox_stt import (
     DograhSonioxSTTService,
@@ -845,6 +846,22 @@ def create_stt_service(
             keywords=keyterms,
             audio_enhancement=bool(getattr(user_config.stt, "audio_enhancement", True)),
             keep_short_answers=bool(getattr(user_config.stt, "keep_short_answers", True)),
+            should_interrupt=False,  # Interruption follows the agent's turn strategies.
+            sample_rate=audio_config.transport_in_sample_rate,
+        )
+    elif user_config.stt.provider == ServiceProviders.MURF.value:
+        # The local VAD ends turns and asks Murf to finalize, as for Soniox.
+        return MurfSTTService(
+            api_key=user_config.stt.api_key,
+            model=getattr(user_config.stt, "model", None) or "finch_indic_1.0",
+            languages=getattr(user_config.stt, "languages", None) or [],
+            keywords=keyterms,
+            keyword_boost=float(getattr(user_config.stt, "keyword_boost", 0.5)),
+            script=getattr(user_config.stt, "script", None) or "mixed",
+            text_formatting=bool(getattr(user_config.stt, "text_formatting", True)),
+            background_voice_cancellation=bool(
+                getattr(user_config.stt, "background_voice_cancellation", False)
+            ),
             should_interrupt=False,  # Interruption follows the agent's turn strategies.
             sample_rate=audio_config.transport_in_sample_rate,
         )

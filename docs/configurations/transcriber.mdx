@@ -3,7 +3,7 @@ title: "Transcriber"
 description: "Voice Agents use STT (Speech to Text), to transcribe what the user speaks. This transcribed speech as text goes into an LLM to generate the response that gets played out to the user."
 ---
 
-BotrixAI platform supports Deepgram, OpenAI, Google, Azure Speech, AssemblyAI, Speechmatics, Cartesia, Gladia, Soniox, 60db, Sarvam, Smallest AI, Hugging Face, ElevenLabs, and BotrixAI transcribers. You can take a look at the providers documentation of which language to select for your language requirements. 
+BotrixAI platform supports Deepgram, OpenAI, Google, Azure Speech, AssemblyAI, Speechmatics, Cartesia, Gladia, Soniox, 60db, Murf, Sarvam, Smallest AI, Hugging Face, ElevenLabs, and BotrixAI transcribers. You can take a look at the providers documentation of which language to select for your language requirements. 
 
 <Warning>
 Transcriber providers receive the data needed to transcribe speech, such as call audio, language settings, keyterms, and request metadata. Review the provider's data processing, retention, model training, and regional hosting policies before using sensitive data.
@@ -46,6 +46,24 @@ The agent's own turn detection decides when the caller has finished; 60db is the
 **Advanced:** 60db drops a short answer it is unsure of, such as a quiet "haan" on a noisy line. **Keep short unsure answers** (on by default) keeps what it heard instead, so the agent doesn't wait for an answer the caller already gave.
 
 Each 60db plan limits how many calls can transcribe at the same time; a call over the limit is refused. See the [60db speech-to-text](https://docs.60db.ai/websocket-api/stt) documentation.
+
+## Murf
+
+Murf's Finch-Indic model, hosted in India, transcribes English (India) and eleven Indian languages, and follows callers who mix Hindi and English. Pick **Murf** as the transcriber provider; it uses the same Murf API key as Murf voices. Then set:
+
+| Setting | What it does |
+|---|---|
+| **Languages** | The languages your callers speak. For Hinglish pick **Hindi** and **English (India)** (`en_IN`). Leave empty to detect any of Murf's Indian languages. |
+| **Transcript script** | **Mixed** (default) writes Hindi in Devanagari and English words in English letters. **Native** keeps everything in the language's own script. **Romanized** writes it all in English letters, such as "nahi" and "kya". |
+| **Format numbers** | Asks Murf to format numbers and similar terms in Hindi and English. On by default. Digits read out one by one, such as a phone number, may still come through as words. |
+
+The agent's **Dictionary** words are sent to Murf as keywords to favour in recognition, such as product, brand and place names.
+
+The agent's own turn detection decides when the caller has finished; Murf is then asked for that turn's transcript straight away.
+
+**Advanced:** **Background voice cancellation** ignores other people talking near the caller, such as a TV or someone in the room. **Dictionary word boost** (0 to 1, default 0.5) sets how strongly the dictionary words are favoured; higher catches them more often but may hear them where they weren't said.
+
+Each open call uses one of your Murf plan's concurrent transcription slots (20 on pay as you go); a call over the limit retries. See the [Murf speech-to-text](https://murf.ai/api/docs/speech-to-text) documentation.
 ## Deepgram Flux language hints
 
 With the `flux-general-multi` model, **Language hints** biases transcription toward the languages you expect callers to speak. Pick several when callers switch between known languages, for example Hindi and English. Hints are combined with the **Language** setting, and leaving both on auto-detect lets Flux detect the language on its own.

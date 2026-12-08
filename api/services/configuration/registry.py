@@ -63,6 +63,10 @@ from api.services.configuration.options import (
     SIXTYDB_DEFAULT_LANGUAGES,
     SIXTYDB_STT_LANGUAGES,
     SIXTYDB_STT_MODELS,
+    MURF_STT_DEFAULT_LANGUAGES,
+    MURF_STT_LANGUAGES,
+    MURF_STT_MODELS,
+    MURF_STT_SCRIPTS,
     SARVAM_V2_VOICES,
     SMALLEST_TTS_LANGUAGES,
     SMALLEST_TTS_MODELS,
@@ -3427,6 +3431,88 @@ class SixtyDBSTTConfiguration(BaseSTTConfiguration):
         return seen
 
 
+@register_stt(provider=MURF_PROVIDER)
+class MurfSTTConfiguration(BaseSTTConfiguration):
+    provider: Literal[ServiceProviders.MURF] = ServiceProviders.MURF
+    model: str = Field(
+        default="finch_indic_1.0",
+        description="Murf speech-to-text model. Finch-Indic is hosted in India.",
+        json_schema_extra={"examples": MURF_STT_MODELS},
+    )
+    languages: list[str] = Field(
+        default_factory=lambda: list(MURF_STT_DEFAULT_LANGUAGES),
+        description=(
+            "Languages callers speak. Pick Hindi and English (India) for Hinglish. "
+            "Leave empty to detect any of Murf's Indian languages."
+        ),
+        json_schema_extra={
+            "examples": MURF_STT_LANGUAGES,
+            "multi_select": True,
+            "label": "Languages",
+            # default_factory leaves the default out of the schema; the form needs it.
+            "default": list(MURF_STT_DEFAULT_LANGUAGES),
+        },
+    )
+    script: Literal["mixed", "native", "romanized"] = Field(
+        default="mixed",
+        description=(
+            "How Indian-language words are written. Mixed writes Hindi in "
+            "Devanagari and English words in English letters; native keeps "
+            "everything in the language's own script; romanized writes it all "
+            "in English letters (e.g. 'nahi', 'kya')."
+        ),
+        json_schema_extra={"examples": MURF_STT_SCRIPTS, "label": "Transcript script"},
+    )
+    text_formatting: bool = Field(
+        default=True,
+        description=(
+            "Ask Murf to format numbers and similar terms in Hindi and English. "
+            "Digits read out one by one ('nine eight one four') may still come "
+            "through as words."
+        ),
+        json_schema_extra={"label": "Format numbers"},
+    )
+    background_voice_cancellation: bool = Field(
+        default=False,
+        description=(
+            "Ignore other people talking near the caller, such as a TV or "
+            "someone in the room."
+        ),
+        json_schema_extra={"advanced": True, "label": "Background voice cancellation"},
+    )
+    keyword_boost: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "How strongly the agent's dictionary words are favoured, 0 to 1. "
+            "Higher catches them more often but may hear them where they weren't said."
+        ),
+        json_schema_extra={"advanced": True, "label": "Dictionary word boost"},
+    )
+
+    @field_validator("languages", mode="before")
+    @classmethod
+    def _normalise_languages(cls, value):
+        if value is None:
+            return []
+        if isinstance(value, str):  # tolerate "hi, en_IN" from API or SDK writers
+            value = value.split(",")
+        seen: list[str] = []
+        for item in value:
+            code = str(item).strip().replace("-", "_")
+            if code.lower() == "en" or code.lower() == "en_in":
+                code = "en_IN"
+            else:
+                code = code.lower()
+            if not code or code in seen:
+                continue
+            if code not in MURF_STT_LANGUAGES:
+                raise ValueError(f"Murf does not support the language '{code}'")
+            seen.append(code)
+        return seen
+
+
 @register_stt(provider=SPEECHMATICS_PROVIDER)
 class SpeechmaticsSTTConfiguration(BaseSTTConfiguration):
     provider: Literal[ServiceProviders.SPEECHMATICS] = ServiceProviders.SPEECHMATICS
@@ -3666,6 +3752,7 @@ STTConfig = Annotated[
         SarvamSTTConfiguration,
         SonioxSTTConfiguration,
         SixtyDBSTTConfiguration,
+        MurfSTTConfiguration,
         SpeachesSTTConfiguration,
         HuggingFaceSTTConfiguration,
         AssemblyAISTTConfiguration,

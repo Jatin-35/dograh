@@ -18,7 +18,29 @@ it **Live** after the deploy.
 
 ---
 
-## 2026-12-03: Gemini 4 Live provider; Google Realtime defaults to 3.8, Not deployed
+## 2026-12-08: Murf speech-to-text (Finch-Indic), Not deployed
+- **Murf is now a transcriber** as well as a voice, on the same Murf API key. Model
+  `finch_indic_1.0` (India-hosted), about $0.12/hour of audio.
+- **Turns stay ours:** the session runs with `commit_mode=manual`, so Murf never ends a
+  turn on a pause; when the local VAD hears the caller stop, Murf is sent `Finalize` and
+  returns the turn's transcript. A `KeepAlive` keeps an idle session open.
+- Settings per agent: languages (Hindi + English (India) by default, empty = auto-detect),
+  transcript script (mixed / native / romanized), format numbers (on), background
+  voice cancellation (advanced, off), dictionary word boost (advanced, 0.5). The agent's
+  Dictionary words go as keywords. The key travels in the `api-key` header, never the URL.
+- **Errors:** a rejected or revoked key (close 4001/4006) reports status 401 and out of
+  credit (4003/4005) status 402, so a campaign pauses; both, and a refused setting
+  (4002), stop reconnecting. Concurrency limit, idle timeout and Murf-side faults retry.
+- Tests: `test_murf_stt.py` (26, incl. a fake Murf server: AudioConfig first, Finalize,
+  partial/final, CloseStream, a 4001 refusal reported once without the key).
+- Checked against the live Murf API (Murf-TTS Hinglish clip, 9.8 s, 8 kHz): session
+  accepted with our settings (`commit_mode=manual`, `hi,en_IN`, keywords); the final came
+  254 ms after Finalize, through the service as one finalized Hindi frame; "Polaris" and
+  "Manveer" right; a wrong key reported once as status 401 (close 4001), no retries.
+  Digits read one by one stayed words ("nine eight वन four…") even with number formatting.
+- ⚠️ Not yet tried on a real phone call (real caller audio, noise, latency in a pipeline).
+
+## 2026-12-03: Gemini 4 Live provider; Google Realtime defaults to 3.8, Live
 - **Separate provider is now "Gemini 4 Live"** (internal id `gemini_live_38` unchanged, so
   saved agents keep working). Default model `gemini-4-live`; `gemini-3.8-live` still
   selectable. Fast mode only (no `thinking_level`), which Google documents as keeping
