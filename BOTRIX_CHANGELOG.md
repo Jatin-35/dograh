@@ -18,6 +18,31 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-10: Soniox commits text the VAD never ended (`5f9a8122`), Not deployed
+- **Same gap as Murf, same fix.** With our own turn detection Soniox commits a turn only
+  when sent `finalize`, which we send on the local VAD's stop. Once interim text has held
+  still for 0.8 s with no VAD speech under way, the service now sends `finalize` itself.
+  Soniox's own turn detection is left alone. An idle commit logs `Soniox text held for
+  0.8s ... committing it` at info.
+- Tests: `test_soniox_stt_turn_end.py` (5), including one through the real user
+  aggregator and stop strategy.
+- ⚠️ Not checked against the real Soniox service; the tests use a fake.
+
+## 2026-12-10: Murf commits text the VAD never ended (`4448f018`), Not deployed
+- **Fixes a ~22 s silence after interrupting the greeting** (call 1408, one word, "हिंदी").
+  Murf runs in manual commit mode and returns a turn only on `Finalize`, sent on the VAD's
+  stop. The greeting interrupt is triggered by a transcript, so Murf heard the word while
+  the VAD gave no stop (or Murf answered an early `Finalize` with the empty final its docs
+  describe, which we dropped). The 5 s watchdog then closed the turn empty.
+- **Now:** once Murf's partial text has held still for 0.8 s with no VAD speech under way,
+  the service sends `Finalize` itself. It never fires while the caller is speaking or
+  after the VAD already ended the turn. Idle commits log `Murf text held for 0.8s ...
+  committing it` at info, so how often it fires shows in the logs.
+- Tests: four in `test_murf_stt.py`, plus `test_murf_stt_turn_end.py` (real service in
+  front of the real aggregator and stop strategy, with a control that reproduces the stall).
+- ⚠️ Not checked on a real call. Noise or the bot's own echo that Murf turns into text, with
+  the VAD silent, would now be committed after 0.8 s and could start a stray turn.
+
 ## 2026-12-08: Murf voice defaults to Indian English (`4296dc17`), Live
 - **Murf voice locale now defaults to `en-IN`** (was `en-US`), both for new voice settings
   and for agents with no locale saved. It only shapes how English-letter text is spoken:
