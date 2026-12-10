@@ -19,6 +19,7 @@ limit, idle timeout, Murf-side faults) reconnect with backoff.
 
 from __future__ import annotations
 
+import asyncio
 import json
 from typing import Any, AsyncGenerator, Iterable, Optional
 from urllib.parse import urlencode
@@ -31,6 +32,7 @@ from pipecat.frames.frames import (
     Frame,
     InterimTranscriptionFrame,
     TranscriptionFrame,
+    VADUserStartedSpeakingFrame,
     VADUserStoppedSpeakingFrame,
 )
 from pipecat.processors.frame_processor import FrameDirection
@@ -55,6 +57,12 @@ except ModuleNotFoundError as e:
 MURF_STT_URL = "wss://in.api.murf.ai/v1/transcription/stream-input"
 MURF_STT_MODEL = "finch_indic_1.0"
 MURF_MAX_KEYWORDS = 100
+# Murf only ends a turn when asked (``Finalize``), and we ask when the local VAD
+# hears the caller stop. A short word can slip past that (the VAD stops before
+# Murf has registered the speech, or never hears it), leaving text no one will
+# commit. Once the text has held still this long with no speech under way, we
+# ask ourselves.
+MURF_IDLE_FINALIZE_SECS = 0.8
 # Rates Murf accepts for every codec; anything else is resampled to 16 kHz.
 MURF_SAMPLE_RATES = (8000, 12000, 16000, 24000, 32000, 44100, 48000)
 
@@ -156,6 +164,10 @@ class MurfSTTService(ProviderRejectionAwareWebsocket, WebsocketSTTService):
         self._background_voice_cancellation = background_voice_cancellation
 
         self._receive_task = None
+        # Safety net for text Murf holds but our VAD never asked it to commit.
+        self._vad_speaking = False
+        self._partial_text = ""
+        self._idle_finalize_task = None
         self._rejected_status: Optional[int] = None
         # Set once Murf refuses the key, credit or a setting; reconnecting stops.
         self._refused = False
@@ -207,6 +219,7 @@ class MurfSTTService(ProviderRejectionAwareWebsocket, WebsocketSTTService):
 
     async def _disconnect(self):
         await super()._disconnect()
+        await self._cancel_idle_finalize()
         if self._receive_task:
             await self.cancel_task(self._receive_task)
             self._receive_task = None
@@ -320,11 +333,16 @@ class MurfSTTService(ProviderRejectionAwareWebsocket, WebsocketSTTService):
 
     async def process_frame(self, frame: Frame, direction: FrameDirection):
         await super().process_frame(frame, direction)
-        if isinstance(frame, VADUserStoppedSpeakingFrame):
+        if isinstance(frame, VADUserStartedSpeakingFrame):
+            self._vad_speaking = True
+            await self._cancel_idle_finalize()
+        elif isinstance(frame, VADUserStoppedSpeakingFrame):
+            self._vad_speaking = False
+            await self._cancel_idle_finalize()
             await self._finalize_turn()
 
     async def _finalize_turn(self):
-        """The caller stopped: ask Murf for the turn's transcript now."""
+        """Ask Murf for the open turn's transcript now."""
         websocket = self._websocket
         if websocket is None or websocket.state is not State.OPEN:
             return
@@ -333,6 +351,34 @@ class MurfSTTService(ProviderRejectionAwareWebsocket, WebsocketSTTService):
             self.request_finalize()
         except Exception as e:
             logger.debug(f"{self} could not finalize the turn: {self._redact(e)}")
+
+    # ── Idle commit ──────────────────────────────────────────────────
+
+    async def _cancel_idle_finalize(self):
+        task, self._idle_finalize_task = self._idle_finalize_task, None
+        if task is not None:
+            await self.cancel_task(task)
+
+    async def _arm_idle_finalize(self):
+        """Restart the wait after Murf's text last changed."""
+        await self._cancel_idle_finalize()
+        self._idle_finalize_task = self.create_task(
+            self._idle_finalize(), f"{self}::idle_finalize"
+        )
+
+    async def _idle_finalize(self):
+        try:
+            await asyncio.sleep(MURF_IDLE_FINALIZE_SECS)
+        except asyncio.CancelledError:
+            return
+        self._idle_finalize_task = None
+        if self._vad_speaking or not self._partial_text:
+            return
+        logger.info(
+            f"{self} Murf text held for {MURF_IDLE_FINALIZE_SECS}s with no turn end from "
+            f"the VAD; committing it ({len(self._partial_text)} chars)"
+        )
+        await self._finalize_turn()
 
     # ── Results ──────────────────────────────────────────────────────
 
@@ -371,6 +417,12 @@ class MurfSTTService(ProviderRejectionAwareWebsocket, WebsocketSTTService):
         if not text:
             return
         raw = event.get("rawEvent") or {}
+        # Each partial carries the whole turn so far, so an unchanged one means
+        # nothing new was heard and the wait must not restart.
+        if text != self._partial_text:
+            self._partial_text = text
+            if not self._vad_speaking:
+                await self._arm_idle_finalize()
         await self.push_frame(
             InterimTranscriptionFrame(
                 text=text,
@@ -385,7 +437,14 @@ class MurfSTTService(ProviderRejectionAwareWebsocket, WebsocketSTTService):
         raw = event.get("rawEvent") or {}
         text = (event.get("transcript") or raw.get("transcript") or "").strip()
         if not text:
+            # Murf answers a Finalize that found no speech with an empty final.
+            # The speech may still be on its way (it can reach Murf after the
+            # request), so the held text and its idle commit stay armed.
+            logger.debug(f"{self} Murf sent an empty final (trigger={raw.get('trigger')})")
             return
+        # The turn is committed: nothing is left for the idle commit.
+        self._partial_text = ""
+        await self._cancel_idle_finalize()
         if raw.get("trigger") == "manual":
             # The transcript of the turn our VAD ended: nothing more is coming.
             self.confirm_finalize()

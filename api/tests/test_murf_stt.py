@@ -160,6 +160,12 @@ def _service(**kwargs):
     service = MurfSTTService(api_key="k", **kwargs)
     service.push_frame = AsyncMock()
     service.push_error = AsyncMock()
+
+    def no_task(coroutine, *args, **kwargs):
+        # Driven by hand, without a running pipeline to schedule tasks on.
+        coroutine.close()
+
+    service.create_task = no_task
     return service
 
 
@@ -316,6 +322,118 @@ async def test_end_to_end_a_turn_is_transcribed():
     finals = [f for f in down if isinstance(f, TranscriptionFrame)]
     assert [f.text for f in finals] == ["haan ji, mera naam Manveer hai"]
     assert finals[0].finalized is True
+
+
+# ---------------------------------------------------------------------------
+# Text Murf holds that the VAD never asked it to commit
+# ---------------------------------------------------------------------------
+
+
+class QuietVadMurf(FakeMurf):
+    """Murf hears a word and holds it; the turn only ends on Finalize.
+
+    ``empty_first`` answers the first Finalize with an empty final and sends the
+    word only afterwards, the way a short word can reach Murf after the request.
+    """
+
+    def __init__(self, *, empty_first: bool = False, speak_on_audio: bool = True):
+        super().__init__()
+        self.empty_first = empty_first
+        self.speak_on_audio = speak_on_audio
+        self.spoke = False
+
+    async def handler(self, websocket):
+        await websocket.send(json.dumps({"type": "SessionStarted", "session_id": "s1", "commit_mode": "manual"}))
+        async for raw in websocket:
+            if isinstance(raw, bytes):
+                if self.speak_on_audio and not self.spoke and not self.empty_first:
+                    self.spoke = True
+                    await websocket.send(json.dumps(_partial("हिंदी")))
+                continue
+            message = json.loads(raw)
+            if message["type"] == "Finalize":
+                self.finalizes += 1
+                if self.empty_first and self.finalizes == 1:
+                    await websocket.send(json.dumps(_final("")))
+                    self.spoke = True
+                    await websocket.send(json.dumps(_partial("हिंदी")))
+                elif self.spoke:
+                    self.spoke = False
+                    await websocket.send(json.dumps(_final("हिंदी")))
+                else:
+                    await websocket.send(json.dumps(_final("")))
+            elif message["type"] == "CloseStream":
+                await websocket.close(1000)
+                return
+
+
+async def _run_against(fake, frames, monkeypatch, idle=0.2):
+    monkeypatch.setattr("api.services.pipecat.murf_stt.MURF_IDLE_FINALIZE_SECS", idle)
+    async with serve(fake.handler, "127.0.0.1", 0) as server:
+        port = server.sockets[0].getsockname()[1]
+        service = MurfSTTService(api_key="k", url=f"ws://127.0.0.1:{port}", sample_rate=8000)
+        down, _ = await run_test(service, frames_to_send=frames)
+    return [f for f in down if isinstance(f, TranscriptionFrame)]
+
+
+@pytest.mark.asyncio
+async def test_text_the_vad_never_ended_is_committed_when_it_holds_still(monkeypatch):
+    fake = QuietVadMurf()
+    finals = await _run_against(
+        fake, [SleepFrame(sleep=0.3), *_audio_frames(3), SleepFrame(sleep=0.8)], monkeypatch
+    )
+    assert fake.finalizes == 1
+    assert [f.text for f in finals] == ["हिंदी"]
+    assert finals[0].finalized is True
+
+
+@pytest.mark.asyncio
+async def test_a_word_that_reaches_murf_after_an_empty_final_is_still_committed(monkeypatch):
+    fake = QuietVadMurf(empty_first=True)
+    finals = await _run_against(
+        fake,
+        [
+            SleepFrame(sleep=0.3),
+            VADUserStartedSpeakingFrame(),
+            *_audio_frames(3),
+            VADUserStoppedSpeakingFrame(),
+            SleepFrame(sleep=0.9),
+        ],
+        monkeypatch,
+    )
+    assert fake.finalizes == 2  # the VAD's, answered empty, then our own
+    assert [f.text for f in finals] == ["हिंदी"]
+
+
+@pytest.mark.asyncio
+async def test_nothing_is_committed_while_the_caller_is_still_speaking(monkeypatch):
+    fake = QuietVadMurf()
+    finals = await _run_against(
+        fake,
+        [SleepFrame(sleep=0.3), VADUserStartedSpeakingFrame(), *_audio_frames(3), SleepFrame(sleep=0.8)],
+        monkeypatch,
+    )
+    assert fake.finalizes == 0
+    assert finals == []
+
+
+@pytest.mark.asyncio
+async def test_a_turn_the_vad_ended_is_not_committed_twice(monkeypatch):
+    fake = QuietVadMurf()
+    finals = await _run_against(
+        fake,
+        [
+            SleepFrame(sleep=0.3),
+            VADUserStartedSpeakingFrame(),
+            *_audio_frames(3),
+            SleepFrame(sleep=0.05),
+            VADUserStoppedSpeakingFrame(),
+            SleepFrame(sleep=0.8),
+        ],
+        monkeypatch,
+    )
+    assert fake.finalizes == 1
+    assert [f.text for f in finals] == ["हिंदी"]
 
 
 @pytest.mark.asyncio
