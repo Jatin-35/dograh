@@ -9,7 +9,7 @@ conflict-free.
 - **Live**: deployed to the prod server. **Not deployed**: committed, not yet on prod.
 - ⚠️ marks what has not been checked on a real call or against the real provider.
 
-**Where prod is now:** everything up to `4296dc17` (8 Dec 2026) is live, on
+**Where prod is now:** everything up to `5f9a8122` (10 Dec 2026) is live, on
 Dograh v1.50.0 (pipecat d03e2292). The Vectus lookup service (`vectus-api`) is a separate container
 with its own deploys.
 
@@ -18,7 +18,7 @@ it **Live** after the deploy.
 
 ---
 
-## 2026-12-10: Soniox commits text the VAD never ended (`5f9a8122`), Not deployed
+## 2026-12-10: Soniox commits text the VAD never ended (`5f9a8122`), Live
 - **Same gap as Murf, same fix.** With our own turn detection Soniox commits a turn only
   when sent `finalize`, which we send on the local VAD's stop. Once interim text has held
   still for 0.8 s with no VAD speech under way, the service now sends `finalize` itself.
@@ -28,7 +28,7 @@ it **Live** after the deploy.
   aggregator and stop strategy.
 - ⚠️ Not checked against the real Soniox service; the tests use a fake.
 
-## 2026-12-10: Murf commits text the VAD never ended (`4448f018`), Not deployed
+## 2026-12-10: Murf commits text the VAD never ended (`4448f018`), Live
 - **Fixes a ~22 s silence after interrupting the greeting** (call 1408, one word, "हिंदी").
   Murf runs in manual commit mode and returns a turn only on `Finalize`, sent on the VAD's
   stop. The greeting interrupt is triggered by a transcript, so Murf heard the word while
