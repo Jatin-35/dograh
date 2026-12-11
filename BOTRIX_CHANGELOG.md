@@ -18,6 +18,20 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-11: RNNoise for interruptions only (`e45de412`), Not deployed
+- **New choice under Background Noise Reduction: "RNNoise for interruptions only"**
+  (`noise_reduction: "rnnoise_vad"`), off by default. RNNoise cleans only what the voice
+  detector hears; the transcriber and the recording keep the caller's audio as received.
+  For agents with a separate transcriber; no effect on speech-to-speech models.
+- **Why:** on Think Gas call 1421 faint sounds tripped the detector and cut the agent off
+  mid-question (10 s and 16 s of silence). Replaying that call through the detector: 3 of 3
+  false cuts as it is today, 0 of 3 with RNNoise, 11 of 12 real sounds still heard. Full
+  RNNoise was tried live first and some words were misheard (cause not established).
+- A recognised word still interrupts on the default strategy, since the transcriber hears
+  the original audio. If the filter fails, the detector goes back to the original audio.
+- Tests: `test_noise_reduction.py` (new cases for this mode).
+- ⚠️ Not checked on a live call. Evidence is one replayed call from one phone.
+
 ## 2026-12-10: Soniox commits text the VAD never ended (`5f9a8122`), Live
 - **Same gap as Murf, same fix.** With our own turn detection Soniox commits a turn only
   when sent `finalize`, which we send on the local VAD's stop. Once interim text has held
