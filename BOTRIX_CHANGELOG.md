@@ -18,6 +18,16 @@ it **Live** after the deploy.
 
 ---
 
+## 2026-12-11: Soniox Base URL (regional endpoints) (`9828041e`), Not deployed
+- **New "Base URL" field on the Soniox transcriber:** US (default), India, EU, Japan or a
+  typed host. A bare host such as `stt-rt.in.soniox.com` is completed to the websocket URL.
+  Each region needs the API key of a Soniox project in that region.
+- The key check on save now asks that region's API (`api.in.soniox.com` for India), and
+  never sends the key to a host that is not Soniox's.
+- Tests: new cases in `test_soniox_provider.py`.
+- ⚠️ Not checked against a real India, EU or Japan project (no regional key yet). Soniox
+  says `stt-rt-v5` is removed on 15 Dec and routed to `stt-rt-v6`; our list has no v6 yet.
+
 ## 2026-12-11: RNNoise for interruptions only (`e45de412`), Live
 - **New choice under Background Noise Reduction: "RNNoise for interruptions only"**
   (`noise_reduction: "rnnoise_vad"`), off by default. RNNoise cleans only what the voice
