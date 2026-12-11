@@ -1,4 +1,5 @@
 from typing import Optional, TypedDict
+from urllib.parse import urlparse
 
 import uuid
 
@@ -325,6 +326,7 @@ class UserConfigurationValidator:
             ServiceProviders.INCEPTION.value,
             ServiceProviders.ATLASCLOUD.value,
             ServiceProviders.OPENAI_REALTIME.value,
+            ServiceProviders.SONIOX.value,
         ):
             return validator(provider, api_key, service_config)
         return validator(provider, api_key)
@@ -462,12 +464,21 @@ class UserConfigurationValidator:
             )
         return True
 
-    def _check_soniox_api_key(self, model: str, api_key: str) -> bool:
+    def _check_soniox_api_key(
+        self, model: str, api_key: str, service_config: Optional[ServiceConfig] = None
+    ) -> bool:
+        # A key only works in its project's region, so ask that region's API:
+        # stt-rt.in.soniox.com pairs with api.in.soniox.com. A host that isn't
+        # Soniox's (a proxy) can't be checked, and never receives the key.
+        base_url = getattr(service_config, "base_url", None)
+        host = urlparse(base_url).hostname if base_url else "stt-rt.soniox.com"
+        if not (host and host.startswith("stt-rt.") and host.endswith(".soniox.com")):
+            return True
         # Listing models needs only a valid key; a clear refusal rejects the
         # save, anything else is inconclusive and doesn't block it.
         try:
             response = httpx.get(
-                "https://api.soniox.com/v1/models",
+                f"https://api.{host.removeprefix('stt-rt.')}/v1/models",
                 headers={"Authorization": f"Bearer {api_key}"},
                 timeout=10.0,
             )

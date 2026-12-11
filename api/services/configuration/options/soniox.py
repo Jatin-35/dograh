@@ -5,6 +5,14 @@ Indian callers use come first so they lead the picker.
 """
 
 SONIOX_STT_MODELS = ("stt-rt-v5", "stt-rt-v4")
+# Soniox's regional real-time hosts. A key belongs to the region of its project.
+SONIOX_DEFAULT_BASE_URL = "wss://stt-rt.soniox.com/transcribe-websocket"
+SONIOX_BASE_URLS = (
+    SONIOX_DEFAULT_BASE_URL,
+    "wss://stt-rt.in.soniox.com/transcribe-websocket",
+    "wss://stt-rt.eu.soniox.com/transcribe-websocket",
+    "wss://stt-rt.jp.soniox.com/transcribe-websocket",
+)
 SONIOX_DEFAULT_LANGUAGES = ("hi", "en")
 SONIOX_STT_LANGUAGES = (
     "en",

@@ -72,6 +72,8 @@ from api.services.configuration.options import (
     SMALLEST_TTS_MODELS,
     SMALLEST_TTS_PRO_VOICES,
     SMALLEST_TTS_VOICES,
+    SONIOX_BASE_URLS,
+    SONIOX_DEFAULT_BASE_URL,
     SONIOX_DEFAULT_LANGUAGES,
     SONIOX_STT_LANGUAGES,
     SONIOX_STT_MODELS,
@@ -3342,6 +3344,36 @@ class SonioxSTTConfiguration(BaseSTTConfiguration):
             "visible_when": {"use_soniox_turn_detection": True},
         },
     )
+
+    base_url: str = Field(
+        default=SONIOX_DEFAULT_BASE_URL,
+        description=(
+            "Soniox real-time endpoint, which decides where call audio is "
+            "processed: stt-rt.in.soniox.com for India, stt-rt.eu.soniox.com "
+            "for the EU, stt-rt.jp.soniox.com for Japan. Each region needs the "
+            "API key of a Soniox project created in that region."
+        ),
+        json_schema_extra={
+            "label": "Base URL",
+            "examples": list(SONIOX_BASE_URLS),
+            "allow_custom_input": True,
+        },
+    )
+
+    @field_validator("base_url", mode="before")
+    @classmethod
+    def _normalise_base_url(cls, value):
+        # Soniox documents regions by host name, so a bare host is accepted.
+        url = str(value or "").strip().rstrip("/")
+        if not url:
+            return SONIOX_DEFAULT_BASE_URL
+        scheme, found, rest = url.partition("://")
+        if not found:
+            scheme, rest = "wss", url
+        scheme = {"https": "wss", "http": "ws"}.get(scheme.lower(), scheme.lower())
+        if "/" not in rest:
+            rest = f"{rest}/transcribe-websocket"
+        return f"{scheme}://{rest}"
 
     @field_validator("languages", mode="before")
     @classmethod

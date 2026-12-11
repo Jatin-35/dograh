@@ -32,6 +32,7 @@ from api.services.configuration.registry import (
 )
 from api.services.pipecat.provider_rejection import provider_http_status
 from api.services.pipecat.service_factory import (
+    create_soniox_stt_service,
     create_stt_service,
     stt_uses_external_turns,
 )
@@ -592,3 +593,78 @@ async def test_the_start_request_holds_only_fields_soniox_documents():
     }
     assert all(set(item) == {"key", "value"} for item in config["context"]["general"])
     assert len(config["client_reference_id"]) <= 256
+
+
+# ── Regional endpoint (base_url) ──────────────────────────────────────
+
+US_URL = "wss://stt-rt.soniox.com/transcribe-websocket"
+IN_URL = "wss://stt-rt.in.soniox.com/transcribe-websocket"
+
+
+def _config(**kwargs):
+    return SonioxSTTConfiguration(api_key="sk-soniox", **kwargs)
+
+
+def test_the_us_endpoint_is_the_default():
+    assert _config().base_url == US_URL
+    assert _config(base_url="").base_url == US_URL
+    assert _config(base_url=None).base_url == US_URL
+
+
+@pytest.mark.parametrize(
+    "typed",
+    [
+        "stt-rt.in.soniox.com",
+        "stt-rt.in.soniox.com/",
+        "https://stt-rt.in.soniox.com",
+        "wss://stt-rt.in.soniox.com",
+        f"  {IN_URL}  ",
+    ],
+)
+def test_a_typed_region_host_becomes_the_websocket_url(typed):
+    assert _config(base_url=typed).base_url == IN_URL
+
+
+def test_a_proxy_path_is_kept_as_typed():
+    url = "wss://proxy.example.com/soniox/ws"
+    assert _config(base_url=url).base_url == url
+
+
+@pytest.mark.parametrize("url", [US_URL, IN_URL])
+def test_the_call_connects_to_the_chosen_endpoint(url):
+    service = create_soniox_stt_service(_config(base_url=url), sample_rate=8000)
+    assert service._url == url
+
+
+@pytest.mark.parametrize(
+    "base_url, api_host",
+    [
+        (US_URL, "api.soniox.com"),
+        (IN_URL, "api.in.soniox.com"),
+        ("wss://stt-rt.eu.soniox.com/transcribe-websocket", "api.eu.soniox.com"),
+    ],
+)
+def test_the_key_is_checked_in_its_own_region(base_url, api_host):
+    asked = []
+
+    def fake_get(url, headers, timeout):
+        asked.append(url)
+        return MagicMock(status_code=200)
+
+    with patch("api.services.configuration.check_validity.httpx.get", side_effect=fake_get):
+        assert UserConfigurationValidator()._check_api_key(
+            "soniox", "sk-soniox", _config(base_url=base_url)
+        )
+    assert asked == [f"https://{api_host}/v1/models"]
+
+
+@pytest.mark.parametrize(
+    "base_url",
+    ["wss://proxy.example.com/ws", "wss://stt-rt.soniox.com.evil.example/ws"],
+)
+def test_the_key_is_never_sent_to_a_host_that_is_not_soniox(base_url):
+    with patch("api.services.configuration.check_validity.httpx.get") as get:
+        assert UserConfigurationValidator()._check_api_key(
+            "soniox", "sk-soniox", _config(base_url=base_url)
+        )
+    get.assert_not_called()

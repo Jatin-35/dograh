@@ -17,6 +17,7 @@ from api.errors.failure import (
     log_failure,
 )
 from api.services.configuration.options import (
+    SONIOX_DEFAULT_BASE_URL,
     DEEPGRAM_DEFAULT_BASE_URL,
     DEEPGRAM_FLUX_MODELS,
     GOOGLE_VERTEX_DEFAULT_LOCATION,
@@ -469,8 +470,11 @@ def create_soniox_stt_service(
                 stt_config, "endpoint_speed_level", None
             ),
         )
+    url = getattr(stt_config, "base_url", None) or SONIOX_DEFAULT_BASE_URL
+    _validate_runtime_service_url(url, "base_url")
     return DograhSonioxSTTService(
         api_key=stt_config.api_key,
+        url=url,
         settings=SonioxSTTSettings(**settings_kwargs),
         vad_force_turn_endpoint=not use_soniox_turns,
         # Interruption follows the agent's turn strategies, as for the others.
