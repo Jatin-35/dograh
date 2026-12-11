@@ -9,7 +9,7 @@ conflict-free.
 - **Live**: deployed to the prod server. **Not deployed**: committed, not yet on prod.
 - ⚠️ marks what has not been checked on a real call or against the real provider.
 
-**Where prod is now:** everything up to `5f9a8122` (10 Dec 2026) is live, on
+**Where prod is now:** everything up to `e45de412` (11 Dec 2026) is live, on
 Dograh v1.50.0 (pipecat d03e2292). The Vectus lookup service (`vectus-api`) is a separate container
 with its own deploys.
 
@@ -18,7 +18,7 @@ it **Live** after the deploy.
 
 ---
 
-## 2026-12-11: RNNoise for interruptions only (`e45de412`), Not deployed
+## 2026-12-11: RNNoise for interruptions only (`e45de412`), Live
 - **New choice under Background Noise Reduction: "RNNoise for interruptions only"**
   (`noise_reduction: "rnnoise_vad"`), off by default. RNNoise cleans only what the voice
   detector hears; the transcriber and the recording keep the caller's audio as received.
@@ -30,7 +30,9 @@ it **Live** after the deploy.
 - A recognised word still interrupts on the default strategy, since the transcriber hears
   the original audio. If the filter fails, the detector goes back to the original audio.
 - Tests: `test_noise_reduction.py` (new cases for this mode).
-- ⚠️ Not checked on a live call. Evidence is one replayed call from one phone.
+- Live on Think Gas wf16 from 11 Dec; call 1432 (Soniox) ran with it and had no cut-offs.
+- ⚠️ Not yet tested on a call with deliberate noise, speaking over the agent, or a soft
+  voice. Other agents leave it off.
 
 ## 2026-12-10: Soniox commits text the VAD never ended (`5f9a8122`), Live
 - **Same gap as Murf, same fix.** With our own turn detection Soniox commits a turn only
