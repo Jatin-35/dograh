@@ -7,9 +7,14 @@ reaches pipecat's input transport, and that RNNoise works on 8 kHz phone
 audio.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+import soundfile as sf
+import soxr
 from pipecat.audio.filters.rnnoise_filter import RNNoiseFilter
+from pipecat.audio.vad.vad_analyzer import VADState
 from pipecat.transports.base_transport import TransportParams
 from pipecat.transports.websocket.fastapi import (
     FastAPIWebsocketParams,
@@ -18,9 +23,12 @@ from pipecat.transports.websocket.fastapi import (
 
 from api.schemas.workflow_configurations import WorkflowConfigurationDefaults
 from api.services.pipecat.native_rnnoise_filter import NativeRNNoiseFilter
+from api.services.pipecat.run_pipeline import _create_user_vad_analyzer
+from api.services.pipecat.silero_vad import DograhSileroVADAnalyzer
 from api.services.pipecat.transport_params import (
     apply_noise_reduction,
     build_audio_in_filter,
+    build_vad_audio_filter,
 )
 
 
@@ -224,3 +232,104 @@ async def test_input_transport_leaves_audio_untouched_when_off():
     noise = (0.08 * rng.standard_normal(8000 * 2)).astype(np.float32)
     pcm, out, _ = await _through_input_transport("off", noise)
     assert out == pcm
+
+
+# ── RNNoise on voice detection only ("rnnoise_vad") ────────────────────
+
+SPEECH_16K = Path(__file__).parent / "assets" / "continuous_speech_16k.wav"
+CHUNK_8K = 160  # 20 ms, as transports deliver it
+
+
+def _speech_8k() -> bytes:
+    audio, rate = sf.read(SPEECH_16K, dtype="int16")
+    return soxr.resample(audio[: rate * 4], rate, 8000).astype(np.int16).tobytes()
+
+
+async def _states(analyzer, pcm: bytes) -> list:
+    analyzer.set_sample_rate(8000)
+    step = CHUNK_8K * 2
+    return [
+        await analyzer.analyze_audio(pcm[i : i + step])
+        for i in range(0, len(pcm) - step + 1, step)
+    ]
+
+
+class _RecordingFilter:
+    """Stands in for RNNoise: records what it is given, returns ``output``."""
+
+    def __init__(self, output=None, error=None):
+        self.output, self.error = output, error
+        self.started, self.stopped, self.seen = [], 0, bytearray()
+
+    async def start(self, sample_rate):
+        self.started.append(sample_rate)
+
+    async def stop(self):
+        self.stopped += 1
+
+    async def filter(self, audio):
+        if self.error:
+            raise self.error
+        self.seen += audio
+        return audio if self.output is None else self.output(audio)
+
+
+def test_vad_only_setting_is_accepted():
+    config = WorkflowConfigurationDefaults(noise_reduction="rnnoise_vad")
+    assert config.noise_reduction == "rnnoise_vad"
+
+
+def test_vad_only_leaves_the_caller_audio_unfiltered():
+    transport = _ws_transport()
+    apply_noise_reduction(transport, {"noise_reduction": "rnnoise_vad"}, 1)
+    assert transport._params.audio_in_filter is None
+
+
+@pytest.mark.parametrize("mode", [None, "off", "rnnoise", "something-else"])
+def test_no_vad_filter_unless_vad_only(mode):
+    assert build_vad_audio_filter(mode) is None
+
+
+def test_vad_only_gives_the_detector_a_filter():
+    assert isinstance(build_vad_audio_filter("rnnoise_vad"), RNNOISE_FILTERS)
+    analyzer = _create_user_vad_analyzer({"noise_reduction": "rnnoise_vad"}, 1)
+    assert isinstance(analyzer._audio_filter, RNNOISE_FILTERS)
+    assert analyzer.params.stop_secs == 0.2
+    for configs in ({}, {"noise_reduction": "off"}, {"noise_reduction": "rnnoise"}):
+        assert _create_user_vad_analyzer(configs, 1)._audio_filter is None
+
+
+async def test_detector_judges_the_filtered_audio():
+    pcm = _speech_8k()
+    plain = await _states(DograhSileroVADAnalyzer(), pcm)
+    assert VADState.SPEAKING in plain
+
+    mute = _RecordingFilter(output=lambda audio: bytes(len(audio)))
+    analyzer = DograhSileroVADAnalyzer(audio_filter=mute)
+    silenced = await _states(analyzer, pcm)
+    assert VADState.SPEAKING not in silenced
+    assert mute.started == [8000]
+    assert bytes(mute.seen) == pcm[: len(mute.seen)]
+    await analyzer.cleanup()
+    assert mute.stopped == 1
+
+
+async def test_a_failing_filter_does_not_deafen_the_agent():
+    broken = _RecordingFilter(error=RuntimeError("boom"))
+    analyzer = DograhSileroVADAnalyzer(audio_filter=broken)
+    assert VADState.SPEAKING in await _states(analyzer, _speech_8k())
+    assert analyzer._audio_filter is None
+
+
+async def test_speech_is_still_detected_through_rnnoise():
+    pcm = _speech_8k()
+    plain = await _states(DograhSileroVADAnalyzer(), pcm)
+    analyzer = DograhSileroVADAnalyzer(
+        audio_filter=build_vad_audio_filter("rnnoise_vad")
+    )
+    cleaned = await _states(analyzer, pcm)
+    # Cleaning must neither lose speech nor notice it noticeably later.
+    assert cleaned.count(VADState.SPEAKING) >= 0.95 * plain.count(VADState.SPEAKING)
+    delay = cleaned.index(VADState.SPEAKING) - plain.index(VADState.SPEAKING)
+    assert delay * 0.02 <= 0.1
+    await analyzer.cleanup()

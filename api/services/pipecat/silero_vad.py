@@ -36,6 +36,7 @@ import onnxruntime
 from loguru import logger
 
 from api.constants import APP_ROOT_DIR
+from pipecat.audio.filters.base_audio_filter import BaseAudioFilter
 from pipecat.audio.utils import calculate_audio_volume, exp_smoothing
 from pipecat.audio.vad.vad_analyzer import VADAnalyzer, VADParams, VADState
 
@@ -149,10 +150,22 @@ class SileroOnnxModel:
 
 
 class DograhSileroVADAnalyzer(VADAnalyzer):
-    """Silero v6.2 VAD whose model resets only during clear non-speech."""
+    """Silero v6.2 VAD whose model resets only during clear non-speech.
 
-    def __init__(self, *, sample_rate: int | None = None, params: VADParams | None = None):
+    ``audio_filter`` cleans the audio this detector judges, and nothing else:
+    the transcriber and the recording keep the caller's audio as received.
+    """
+
+    def __init__(
+        self,
+        *,
+        sample_rate: int | None = None,
+        params: VADParams | None = None,
+        audio_filter: BaseAudioFilter | None = None,
+    ):
         super().__init__(sample_rate=sample_rate, params=params)
+        self._audio_filter = audio_filter
+        self._filter_rate = 0
         self._model = SileroOnnxModel(MODEL_PATH, force_onnx_cpu=True)
         # Windows scored since the last reset, and how many of the most recent
         # windows in a row scored below MODEL_RESET_MAX_CONFIDENCE.
@@ -171,6 +184,33 @@ class DograhSileroVADAnalyzer(VADAnalyzer):
     def _get_smoothed_volume(self, audio: bytes) -> float:
         self._volume_tracker.update(audio, self.sample_rate)
         return exp_smoothing(self._volume_tracker.volume, self._prev_volume, self._smoothing_factor)
+
+    async def analyze_audio(self, buffer: bytes) -> VADState:
+        if self._audio_filter is not None:
+            buffer = await self._filtered(buffer)
+        return await super().analyze_audio(buffer)
+
+    async def _filtered(self, buffer: bytes) -> bytes:
+        """The filtered audio, which may lag by a few ms (empty while it fills).
+
+        A filter that fails is dropped for the rest of the call: hearing the
+        caller matters more than cleaning their audio.
+        """
+        try:
+            if self._filter_rate != self.sample_rate:
+                await self._audio_filter.start(self.sample_rate)
+                self._filter_rate = self.sample_rate
+            return await self._audio_filter.filter(buffer)
+        except Exception as e:
+            logger.error(f"VAD noise filter failed; using unfiltered audio: {e}")
+            self._audio_filter = None
+            return buffer
+
+    async def cleanup(self):
+        await super().cleanup()
+        if self._audio_filter is not None and self._filter_rate:
+            await self._audio_filter.stop()
+            self._filter_rate = 0
 
     def num_frames_required(self) -> int:
         return 512 if self.sample_rate == 16000 else 256

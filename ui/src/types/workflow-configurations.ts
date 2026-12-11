@@ -90,6 +90,11 @@ export const NOISE_REDUCTION_OPTIONS: Array<{
         label: 'RNNoise (steady background noise)',
         description: 'Removes steady background noise (fans, traffic, hum) from the caller before the agent hears it. Free; adds a little server CPU per call.',
     },
+    {
+        value: 'rnnoise_vad',
+        label: 'RNNoise for interruptions only',
+        description: 'Cleans only what decides whether the caller is speaking, so background sound is less likely to cut the agent off. The transcriber still hears the caller as received. For agents with a separate transcriber and voice; no effect on speech-to-speech models.',
+    },
 ];
 
 // "provisional_vad" was retired. Definitions saved before then still carry it,

@@ -8729,7 +8729,7 @@ export type WorkflowConfigurationDefaults = {
     /**
      * Noise Reduction
      */
-    noise_reduction?: 'off' | 'rnnoise';
+    noise_reduction?: 'off' | 'rnnoise' | 'rnnoise_vad';
     /**
      * Tts Cache Enabled
      *

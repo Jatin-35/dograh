@@ -777,6 +777,7 @@ class TurnStopStrategy(Enum):
 class NoiseReduction(Enum):
     off = 'off'
     rnnoise = 'rnnoise'
+    rnnoise_vad = 'rnnoise_vad'
 
 
 class ExternalPbxLeadHeader(RootModel[str]):

@@ -1551,7 +1551,7 @@ export interface components {
              * @default off
              * @enum {string}
              */
-            noise_reduction: "off" | "rnnoise";
+            noise_reduction: "off" | "rnnoise" | "rnnoise_vad";
             /**
              * Tts Cache Enabled
              * @description Reuse generated speech for repeated phrases. Supports MiniMax TTS.

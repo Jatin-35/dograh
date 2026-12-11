@@ -176,7 +176,7 @@ class WorkflowConfigurationDefaults(BaseModel):
     context_compaction_enabled: bool = DEFAULT_CONTEXT_COMPACTION_ENABLED
     # Caller-side noise suppression applied in the input transport, before
     # STT / the realtime model hears the audio.
-    noise_reduction: Literal["off", "rnnoise"] = DEFAULT_NOISE_REDUCTION
+    noise_reduction: Literal["off", "rnnoise", "rnnoise_vad"] = DEFAULT_NOISE_REDUCTION
 
     tts_cache_enabled: bool = Field(
         default=False,

@@ -88,7 +88,10 @@ from api.services.pipecat.tracing_config import (
     ensure_tracing,
 )
 from api.services.pipecat.transcript_log_coordinator import TranscriptLogCoordinator
-from api.services.pipecat.transport_params import apply_noise_reduction
+from api.services.pipecat.transport_params import (
+    apply_noise_reduction,
+    build_vad_audio_filter,
+)
 from api.services.pipecat.transport_setup import create_webrtc_transport
 from api.services.pipecat.turn_stop_strategies import (
     DograhSpeechTimeoutUserTurnStopStrategy,
@@ -194,6 +197,20 @@ def _create_opening_input_gate(start_node, audio_buffer):
         vad=DograhSileroVADAnalyzer(params=VADParams(stop_secs=0.2))
         if window_ms > 0
         else None,
+    )
+
+
+def _create_user_vad_analyzer(run_configs: dict, workflow_run_id):
+    """The detector that decides when the caller is speaking.
+
+    ``noise_reduction="rnnoise_vad"`` cleans its audio alone, so the transcriber
+    still hears the caller as received.
+    """
+    audio_filter = build_vad_audio_filter(run_configs.get("noise_reduction"))
+    if audio_filter is not None:
+        logger.info(f"[run {workflow_run_id}] noise reduction on voice detection only")
+    return DograhSileroVADAnalyzer(
+        params=VADParams(stop_secs=0.2), audio_filter=audio_filter
     )
 
 
@@ -1132,7 +1149,10 @@ async def _run_pipeline_impl(
     user_mute_strategies = _create_user_mute_strategies(engine, answer_supervisor)
     if answer_supervisor is None:
         engine.opening.input_gate = _create_opening_input_gate(start_node, audio_buffer)
-    user_vad_analyzer = DograhSileroVADAnalyzer(params=VADParams(stop_secs=0.2))
+    # Speech-to-speech pipelines replace this detector below.
+    user_vad_analyzer = _create_user_vad_analyzer(
+        {} if is_realtime and not custom_stt else run_configs, workflow_run_id
+    )
 
     # Configure turn strategies based on STT provider, model, and workflow configuration
     if is_realtime and not custom_stt:

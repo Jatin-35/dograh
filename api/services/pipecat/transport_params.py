@@ -51,6 +51,19 @@ def build_audio_in_filter(noise_reduction: str | None):
     return None
 
 
+def build_vad_audio_filter(noise_reduction: str | None):
+    """Return the noise filter for the voice detector alone, or None.
+
+    ``"rnnoise_vad"`` cleans only what decides whether the caller is speaking,
+    so background sound stops interrupting the bot while the transcriber still
+    gets the caller's audio as received. ``apply_noise_reduction`` leaves the
+    transport untouched for this mode.
+    """
+    if noise_reduction != "rnnoise_vad":
+        return None
+    return build_audio_in_filter("rnnoise")
+
+
 def apply_noise_reduction(transport, run_configs: dict | None, run_id) -> None:
     """Attach the workflow's noise filter to a freshly created transport.
 
